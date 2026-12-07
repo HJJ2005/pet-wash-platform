@@ -1,0 +1,84 @@
+server:
+  port: 8085
+  address: ${PET_WASH_SERVICE_BIND:127.0.0.1}
+
+spring:
+  application:
+    name: pet-inventory
+  profiles:
+    active: dev
+  # 本服务独立数据库 pet_inventory（库存表从内存搬到库里，Seata 才能介入）
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: "jdbc:mysql://${pet.datasource.host}:${pet.datasource.port}/pet_inventory?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true"
+    username: ${pet.datasource.username}
+    password: ${pet.datasource.password}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      discovery:
+        ip: ${PET_WASH_SERVICE_BIND:127.0.0.1}
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+        group: DEFAULT_GROUP
+      config:
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+        group: DEFAULT_GROUP
+        file-extension: yml
+  config:
+    import:
+      - optional:nacos:pet-common-dev.yml?refreshEnabled=true
+      - optional:nacos:pet-inventory-dev.yml?refreshEnabled=true
+
+# 日志里带上 traceId，与 order 侧串成一条链路
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] [%X{traceId:--}] %-5level %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+# 作为 Seata 分支事务的参与方，同样要连 TC 并能接收 XID
+seata:
+  enabled: true
+  application-id: pet-inventory
+  tx-service-group: pet_wash_tx_group
+  service:
+    vgroup-mapping:
+      pet_wash_tx_group: default
+    grouplist:
+      default: 127.0.0.1:8091
+  registry:
+    type: file
+  config:
+    type: file
+
+# ---------- 接口文档 ----------
+# Knife4j 4.5.0 + springdoc-openapi 1.7.0，直连服务访问：http://127.0.0.1:8085/doc.html
+# 文档不做网关聚合：网关是 WebFlux，混入 WebMVC 版 springdoc 会启动失败，
+# 且各服务独立文档更便于按服务排查。
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+  show-actuator: false
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+    enable-footer: false
+    enable-swagger-models: true
