@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>宠物洗护系统 · 服务拆分与服务调用关系图</title>
+<style>
+  :root{
+    --ink:#0f172a; --ink-2:#334155; --ink-3:#64748b; --ink-4:#94a3b8;
+    --line:#e2e8f0; --bg:#ffffff; --soft:#f8fafc;
+    --blue:#2563eb; --indigo:#6366f1; --orange:#ea580c; --purple:#7c3aed; --teal:#0d9488;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:32px 28px 56px; background:var(--bg); color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+    line-height:1.65; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1280px;margin:0 auto}
+  h1{font-size:25px;margin:0 0 6px;letter-spacing:.2px}
+  .sub{color:var(--ink-3);font-size:13.5px;margin:0 0 4px}
+  .meta{color:var(--ink-4);font-size:12.5px;margin:0 0 26px}
+  h2{font-size:17px;margin:38px 0 12px;padding-left:11px;border-left:4px solid var(--indigo);line-height:1.35}
+  h3{font-size:14.5px;margin:22px 0 8px;color:var(--ink-2)}
+  .card{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--soft);overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin-top:8px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f1f5f9;font-weight:700;color:var(--ink-2);white-space:nowrap}
+  tbody tr:nth-child(even){background:#fbfdff}
+  code{background:#f1f5f9;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px;
+       font-family:Consolas,"Courier New",monospace}
+  ul{margin:8px 0 0;padding-left:20px;font-size:13.5px;color:var(--ink-2)}
+  li{margin:4px 0}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:20px;margin-right:6px;
+       border:1px solid var(--line);background:#fff;color:var(--ink-3)}
+  .note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:11px 14px;font-size:13px;color:#78350f;margin-top:14px}
+  .foot{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink-4);font-size:12px}
+  @media print{ body{padding:0} h2{break-after:avoid} .card{break-inside:avoid} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>宠物洗护系统 · 服务拆分与服务调用关系图</h1>
+  <p class="sub">产出 ｜ 目标：把单体 <code>pet-take-out</code> 按业务边界拆成 7 个微服务</p>
+  <p class="meta">工程：D:\毕设\pet-wash\pet-take-out ｜ 技术基线：Spring Boot 2.7.3 + Spring Cloud 2021.0.5 + Spring Cloud Alibaba 2021.0.5.0（对齐 Nacos Server 2.2.0）｜ 2026-10-16</p>
+
+  <h2>一、服务调用关系总图</h2>
+  <div class="card">
+  <svg viewBox="0 0 1240 1010" xmlns="http://www.w3.org/2000/svg" font-family="'Microsoft YaHei','PingFang SC',system-ui,sans-serif">
+    <defs>
+      <marker id="a-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+      </marker>
+      <marker id="a-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+      </marker>
+      <marker id="a-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/>
+      </marker>
+      <marker id="a-purple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+        <path d="M0,0 L10,5 L0,10 z" fill="#7c3aed"/>
+      </marker>
+    </defs>
+
+    <!-- ===== 层背景 ===== -->
+    <rect x="20" y="18" width="1200" height="118" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="36" y="44" font-size="13" font-weight="700" fill="#94a3b8">① 客户端层</text>
+
+    <rect x="20" y="150" width="1200" height="118" rx="14" fill="#eef2ff" stroke="#c7d2fe"/>
+    <text x="36" y="176" font-size="13" font-weight="700" fill="#818cf8">② 接入网关层</text>
+
+    <rect x="20" y="282" width="1200" height="160" rx="14" fill="#f1f5f9" stroke="#cbd5e1"/>
+    <text x="36" y="308" font-size="13" font-weight="700" fill="#94a3b8">③ 业务服务层</text>
+
+    <text x="36" y="474" font-size="13" font-weight="700" fill="#cbd5e1">⑤ 服务间调用关系（同步 OpenFeign ／ 异步 RocketMQ）</text>
+
+    <rect x="20" y="790" width="1200" height="152" rx="14" fill="#fafaf9" stroke="#e7e5e4"/>
+    <text x="36" y="816" font-size="13" font-weight="700" fill="#a8a29e">④ 基础设施 / 中间件层</text>
+
+    <!-- ===== 客户端 ===== -->
+    <rect x="340" y="58" width="200" height="60" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="440" y="84" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">宠物洗护小程序</text>
+    <text x="440" y="104" text-anchor="middle" font-size="12" fill="#64748b">用户端 · 宠物主人</text>
+
+    <rect x="620" y="58" width="200" height="60" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="720" y="84" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">门店管理后台</text>
+    <text x="720" y="104" text-anchor="middle" font-size="12" fill="#64748b">员工端 · 店长／美容师</text>
+
+    <rect x="900" y="58" width="200" height="60" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="1000" y="84" text-anchor="middle" font-size="15" font-weight="600" fill="#0f172a">微信支付平台</text>
+    <text x="1000" y="104" text-anchor="middle" font-size="12" fill="#64748b">支付结果异步回调</text>
+
+    <path d="M440,118 V174" stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#a-slate)"/>
+    <path d="M720,118 V174" stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#a-slate)"/>
+    <path d="M1000,118 V174" stroke="#64748b" stroke-width="1.6" fill="none" marker-end="url(#a-slate)"/>
+    <text x="450" y="150" font-size="11" fill="#94a3b8">HTTPS / JSON</text>
+    <text x="730" y="150" font-size="11" fill="#94a3b8">HTTPS / JSON</text>
+    <text x="1010" y="150" font-size="11" fill="#94a3b8">支付回调</text>
+
+    <!-- ===== 网关 ===== -->
+    <rect x="180" y="180" width="880" height="62" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.6"/>
+    <text x="620" y="207" text-anchor="middle" font-size="16" font-weight="700" fill="#3730a3">API 网关 · spring-cloud-gateway　（:8080）</text>
+    <text x="620" y="229" text-anchor="middle" font-size="12" fill="#4f46e5">统一路由　·　JWT 鉴权　·　限流熔断（Sentinel）　·　跨域　·　访问日志</text>
+
+    <!-- 网关 → 服务总线 -->
+    <path d="M620,242 V272" stroke="#64748b" stroke-width="1.6" fill="none"/>
+    <path d="M120,272 H1120" stroke="#64748b" stroke-width="1.6" fill="none"/>
+    <path d="M120,272 V316" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#a-slate)"/>
+    <path d="M320,272 V316" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#a-slate)"/>
+    <path d="M520,272 V316" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#a-slate)"/>
+    <path d="M720,272 V316" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#a-slate)"/>
+    <path d="M920,272 V316" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#a-slate)"/>
+    <path d="M1120,272 V316" stroke="#64748b" stroke-width="1.5" fill="none" marker-end="url(#a-slate)"/>
+    <text x="636" y="266" font-size="11.5" fill="#64748b">统一路由转发 → 各业务服务</text>
+
+    <!-- ===== 业务服务 ===== -->
+    <!-- user -->
+    <rect x="35" y="322" width="170" height="94" rx="10" fill="#f0f9ff" stroke="#0ea5e9" stroke-width="1.5"/>
+    <text x="120" y="348" text-anchor="middle" font-size="16" font-weight="700" fill="#0369a1">user</text>
+    <text x="120" y="368" text-anchor="middle" font-size="11.5" fill="#0ea5e9">用户服务 · :8081</text>
+    <text x="120" y="388" text-anchor="middle" font-size="11" fill="#334155">账号登录 · JWT 签发</text>
+    <text x="120" y="404" text-anchor="middle" font-size="11" fill="#334155">员工 · 地址簿管理</text>
+
+    <!-- catalog -->
+    <rect x="235" y="322" width="170" height="94" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+    <text x="320" y="348" text-anchor="middle" font-size="16" font-weight="700" fill="#6d28d9">catalog</text>
+    <text x="320" y="368" text-anchor="middle" font-size="11.5" fill="#8b5cf6">目录服务 · :8082</text>
+    <text x="320" y="388" text-anchor="middle" font-size="11" fill="#334155">洗护项目 · 商品 · 套餐</text>
+    <text x="320" y="404" text-anchor="middle" font-size="11" fill="#334155">分类管理 · 图片上传</text>
+
+    <!-- order -->
+    <rect x="435" y="322" width="170" height="94" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+    <text x="520" y="348" text-anchor="middle" font-size="16" font-weight="700" fill="#1d4ed8">order</text>
+    <text x="520" y="368" text-anchor="middle" font-size="11.5" fill="#2563eb">订单服务 · :8083</text>
+    <text x="520" y="388" text-anchor="middle" font-size="11" fill="#334155">下单 · 购物车 · 支付回调</text>
+    <text x="520" y="404" text-anchor="middle" font-size="11" fill="#334155">订单状态机</text>
+
+    <!-- inventory -->
+    <rect x="635" y="322" width="170" height="94" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5"/>
+    <text x="720" y="348" text-anchor="middle" font-size="16" font-weight="700" fill="#0f766e">inventory</text>
+    <text x="720" y="368" text-anchor="middle" font-size="11.5" fill="#0d9488">库存服务 · :8084</text>
+    <text x="720" y="388" text-anchor="middle" font-size="11" fill="#334155">商品库存扣减与回滚</text>
+    <text x="720" y="404" text-anchor="middle" font-size="11" fill="#334155">服务时段 · 美容师排班</text>
+
+    <!-- notification -->
+    <rect x="835" y="322" width="170" height="94" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5"/>
+    <text x="920" y="348" text-anchor="middle" font-size="15" font-weight="700" fill="#c2410c">notification</text>
+    <text x="920" y="368" text-anchor="middle" font-size="11.5" fill="#ea580c">通知服务 · :8085</text>
+    <text x="920" y="388" text-anchor="middle" font-size="11" fill="#334155">订阅消息 · 短信推送</text>
+    <text x="920" y="404" text-anchor="middle" font-size="11" fill="#334155">WebSocket 来单提醒</text>
+
+    <!-- report -->
+    <rect x="1035" y="322" width="170" height="94" rx="10" fill="#faf5ff" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="1120" y="348" text-anchor="middle" font-size="16" font-weight="700" fill="#6d28d9">report</text>
+    <text x="1120" y="368" text-anchor="middle" font-size="11.5" fill="#7c3aed">报表服务 · :8086</text>
+    <text x="1120" y="388" text-anchor="middle" font-size="11" fill="#334155">营业额 · 订单 · 用户统计</text>
+    <text x="1120" y="404" text-anchor="middle" font-size="11" fill="#334155">销量 Top10 · Excel 导出</text>
+
+    <!-- ===== 服务间调用曲线 ===== -->
+    <!-- 1. order → catalog -->
+    <path d="M470,416 Q390,524 350,416" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#a-blue)"/>
+    <text x="410" y="452" text-anchor="middle" font-size="11" fill="#1d4ed8"
+          paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">查价 / 校验可售</text>
+
+    <!-- 2. order → inventory -->
+    <path d="M570,416 Q650,524 690,416" stroke="#2563eb" stroke-width="2" fill="none" marker-end="url(#a-blue)"/>
+    <text x="630" y="452" text-anchor="middle" font-size="11" fill="#1d4ed8"
+          paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">预占 / 扣减库存</text>
+
+    <!-- 3. order ⇢ notification（异步） -->
+    <path d="M590,416 Q740,704 880,416" stroke="#ea580c" stroke-width="2" stroke-dasharray="7 5" fill="none" marker-end="url(#a-orange)"/>
+    <text x="737" y="552" text-anchor="middle" font-size="11" fill="#c2410c"
+          paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">支付成功 / 来单 → 异步推送</text>
+
+    <!-- 4~6. report 聚合取数 -->
+    <path d="M1040,416 Q820,824 600,416" stroke="#7c3aed" stroke-width="1.6" fill="none" marker-end="url(#a-purple)"/>
+    <text x="820" y="612" text-anchor="middle" font-size="11" fill="#6d28d9"
+          paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">取订单数据</text>
+
+    <path d="M1060,416 Q700,904 400,416" stroke="#7c3aed" stroke-width="1.6" fill="none" marker-end="url(#a-purple)"/>
+    <text x="712" y="652" text-anchor="middle" font-size="11" fill="#6d28d9"
+          paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">取商品 / 分类数据</text>
+
+    <path d="M1080,416 Q600,984 200,416" stroke="#7c3aed" stroke-width="1.6" fill="none" marker-end="url(#a-purple)"/>
+    <text x="620" y="692" text-anchor="middle" font-size="11" fill="#6d28d9"
+          paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">取用户 / 会员数据</text>
+
+    <!-- 服务 → 基础设施 -->
+    <path d="M620,758 V784" stroke="#a8a29e" stroke-width="1.6" stroke-dasharray="5 4" fill="none" marker-end="url(#a-slate)"/>
+    <text x="632" y="754" font-size="11.5" fill="#a8a29e">所有服务统一接入：注册 / 配置 / 缓存 / 消息 / 事务</text>
+
+    <!-- ===== 基础设施 ===== -->
+    <rect x="30" y="838" width="180" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="120" y="866" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">Nacos</text>
+    <text x="120" y="886" text-anchor="middle" font-size="10.5" fill="#64748b">注册中心 + 配置（第1周）</text>
+
+    <rect x="230" y="838" width="180" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="320" y="866" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">MySQL</text>
+    <text x="320" y="886" text-anchor="middle" font-size="10.5" fill="#64748b">每服务独立库（分库）</text>
+
+    <rect x="430" y="838" width="180" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="520" y="866" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">Redis</text>
+    <text x="520" y="886" text-anchor="middle" font-size="10.5" fill="#64748b">缓存 · 分布式锁（第4周）</text>
+
+    <rect x="630" y="838" width="180" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="720" y="866" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">RocketMQ</text>
+    <text x="720" y="886" text-anchor="middle" font-size="10.5" fill="#64748b">订单 / 通知异步解耦（第3周）</text>
+
+    <rect x="830" y="838" width="180" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="920" y="866" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">Sentinel</text>
+    <text x="920" y="886" text-anchor="middle" font-size="10.5" fill="#64748b">限流 · 熔断降级（第2周）</text>
+
+    <rect x="1030" y="838" width="180" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="1120" y="866" text-anchor="middle" font-size="15" font-weight="700" fill="#334155">Seata</text>
+    <text x="1120" y="886" text-anchor="middle" font-size="10.5" fill="#64748b">分布式事务 AT（第2周）</text>
+
+    <!-- ===== 图例 ===== -->
+    <rect x="20" y="952" width="1200" height="46" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+    <path d="M44,975 H76" stroke="#64748b" stroke-width="2" fill="none"/>
+    <text x="86" y="979" font-size="12" fill="#334155">网关路由 / 直连</text>
+
+    <path d="M330,975 H362" stroke="#2563eb" stroke-width="2" fill="none"/>
+    <text x="372" y="979" font-size="12" fill="#334155">同步调用（OpenFeign）</text>
+
+    <path d="M610,975 H642" stroke="#ea580c" stroke-width="2" stroke-dasharray="7 5" fill="none"/>
+    <text x="652" y="979" font-size="12" fill="#334155">异步消息（RocketMQ）</text>
+
+    <path d="M880,975 H912" stroke="#7c3aed" stroke-width="1.6" fill="none"/>
+    <text x="922" y="979" font-size="12" fill="#334155">报表聚合取数</text>
+  </svg>
+  </div>
+
+  <h2>二、服务清单与职责边界</h2>
+  <table>
+    <thead>
+      <tr><th>服务</th><th>端口</th><th>核心职责</th><th>主要数据表</th><th>对应原单体代码</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>pet-gateway</b></td><td>8080</td>
+        <td>统一入口、路由转发、JWT 鉴权、限流、跨域</td>
+        <td>—（无状态）</td>
+        <td>原 <code>WebMvcConfiguration</code> 拦截器 + <code>JwtTokenAdminInterceptor</code></td>
+      </tr>
+      <tr>
+        <td><b>pet-user</b></td><td>8081</td>
+        <td>用户/员工账号、登录与 JWT 签发、地址簿、微信登录</td>
+        <td>user、employee、address_book</td>
+        <td>UserController、EmployeeController、AddressBookController</td>
+      </tr>
+      <tr>
+        <td><b>pet-catalog</b></td><td>8082</td>
+        <td>洗护服务项目、商品、套餐、分类；商品图片上传</td>
+        <td>category、dish、dish_flavor、setmeal、setmeal_dish</td>
+        <td>CategoryController、DishController、SetmealController、ShopController、CommonController</td>
+      </tr>
+      <tr>
+        <td><b>pet-order</b></td><td>8083</td>
+        <td>购物车、下单、支付回调、订单状态流转、超时/退款</td>
+        <td>orders、order_detail、shopping_cart</td>
+        <td>OrderController、ShoppingCartController</td>
+      </tr>
+      <tr>
+        <td><b>pet-inventory</b></td><td>8084</td>
+        <td>商品库存预占/扣减/回滚；洗护服务时段与美容师排班占用</td>
+        <td>sku_stock、service_slot、staff_schedule <span class="tag">新增</span></td>
+        <td>原单体无此模块（外卖场景无真实库存，需新建）</td>
+      </tr>
+      <tr>
+        <td><b>pet-notification</b></td><td>8085</td>
+        <td>微信订阅消息、短信推送、WebSocket 来单提醒/客户催单</td>
+        <td>notify_log <span class="tag">新增</span></td>
+        <td>WebSocketServer、WebSocketTask、MyTask、OrderTask</td>
+      </tr>
+      <tr>
+        <td><b>pet-report</b></td><td>8086</td>
+        <td>营业额/订单/用户统计、工作台看板、销量 Top10、Excel 导出</td>
+        <td>读各服务库做聚合（不落主数据）</td>
+        <td>ReportController、WorkSpaceController</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>三、调用关系明细</h2>
+  <table>
+    <thead>
+      <tr><th style="width:34px">#</th><th>调用方 → 被调方</th><th>方式</th><th>触发场景</th><th>跨库事务</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>客户端 → gateway</td><td>HTTPS</td><td>所有前台请求的统一入口</td><td>—</td></tr>
+      <tr><td>2</td><td>gateway → user</td><td>内部路由</td><td>登录、Token 校验、取当前用户身份</td><td>—</td></tr>
+      <tr><td>3</td><td>gateway → catalog / order / inventory / notification / report</td><td>内部路由</td><td>按 URL 前缀（<code>/admin/**</code>、<code>/user/**</code>）转发</td><td>—</td></tr>
+      <tr><td>4</td><td>order → catalog</td><td>OpenFeign 同步</td><td>下单前校验服务项目/商品可售、取当前价格</td><td>—</td></tr>
+      <tr><td>5</td><td>order → inventory</td><td>OpenFeign 同步</td><td>下单预占库存/时段；取消、超时、退款时释放</td><td><b>✅ 需 Seata</b></td></tr>
+      <tr><td>6</td><td>order ⇢ notification</td><td>RocketMQ 异步</td><td>支付成功、来单 → 推送订阅消息 + WebSocket 提醒</td><td>最终一致</td></tr>
+      <tr><td>7</td><td>report → order / user / catalog</td><td>OpenFeign 同步</td><td>报表与工作台聚合取数</td><td>—</td></tr>
+      <tr><td>8</td><td>catalog → inventory</td><td>OpenFeign 同步</td><td>商品详情页展示剩余库存</td><td>—</td></tr>
+      <tr><td>9</td><td>notification → user</td><td>OpenFeign 同步</td><td>按 userId 取 openid / 手机号用于发送</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <b>为什么第 5 条必须用分布式事务：</b>「下单扣库存」横跨 order 与 inventory 两个库，
+    本地 <code>@Transactional</code> 管不到另一个库。第 2 周用 <b>Seata AT</b> 模式，
+    在 order 上加 <code>@GlobalTransactional</code>，inventory 侧作为分支事务自动回滚。
+    这也是毕设里最能体现微服务难度的一个点，建议重点写。
+  </div>
+
+  <h2>四、拆分要点与迁移注意事项</h2>
+  <ul>
+    <li><b>拆库不拆表</b>：每个服务一个独立 database（<code>pet_wash_user</code>、<code>pet_wash_catalog</code> …），
+        服务之间<b>只能通过接口调用</b>，禁止跨库 JOIN。原来 <code>OrderServiceImpl</code> 里直接查 dish / setmeal 的逻辑，
+        要改成 Feign 调 catalog。</li>
+    <li><b>鉴权下沉到网关</b>：原单体里 <code>WebMvcConfiguration</code> 注册的 JWT 拦截器改成 gateway 的全局过滤器，
+        校验通过后把 <code>userId</code> 放进请求头传给下游，各服务不再重复解析 Token。</li>
+    <li><b>定时任务要外移</b>：原 <code>MyTask</code> / <code>OrderTask</code>（@Scheduled 处理超时订单）在第 4 周交给 <b>XXL-JOB</b>，
+        避免多实例部署时重复执行。</li>
+    <li><b>WebSocket 单独成服务</b>：来单提醒需要维护长连接，放进 notification 服务，业务服务通过 MQ 通知它推送。</li>
+    <li><b>端口冲突提醒</b>：你的单体 <code>pet-server</code> 现在占着 <b>8083</b>，与本方案里 order 的端口相同。
+        迁移期把 order 先配成 8093，或者等单体下线后再改回来。</li>
+    <li><b>inventory 是新增服务</b>：原外卖项目没有真正的库存概念（dish 表只有 status 上/下架）。
+        改成宠物洗护后，「商品库存」和「服务时段/美容师排班」都是真实的资源占用，这是你区别于原课设的最大亮点，答辩时可以重点讲。</li>
+  </ul>
+
+  <h2>五、与四周学习计划的对应</h2>
+  <table>
+    <thead><tr><th>周次</th><th>技术</th><th>在本图中的作用</th></tr></thead>
+    <tbody>
+      <tr><td>第 1 周</td><td>Nacos 注册与配置、OpenFeign、Gateway</td><td>搭出本图的骨架：7 个服务注册到 Nacos，gateway 统一路由，服务间用 Feign 通信</td></tr>
+      <tr><td>第 2 周</td><td>Sentinel、Seata AT</td><td>Sentinel 保护 gateway 与 order；Seata 解决 order↔inventory 的下单扣库存一致性</td></tr>
+      <tr><td>第 3 周</td><td>RocketMQ</td><td>把 order ⇢ notification 改为异步，订单与通知彻底解耦</td></tr>
+      <tr><td>第 4 周</td><td>Redis / Redisson、XXL-JOB、链路追踪、JMeter</td><td>缓存热点目录数据、分布式锁防超卖、定时任务外移、全链路压测</td></tr>
+    </tbody>
+  </table>
+
+  <p class="foot">
+    宠物洗护微服务化 · 产出 ｜ 服务拆分依据：<code>pet-server</code> 现有 controller / service / mapper 实际职责划分 ｜
+    生成日期：2026-10-16 ｜ 需要粘贴进论文时可在浏览器中直接打印为 PDF，或对图区域截图（建议 200% 缩放后截图，文字更清晰）。
+  </p>
+
+</div>
+</body>
+</html>

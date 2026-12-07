@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>宠物洗护系统接口文档</title>
+<style>
+:root{
+  --c-bg:#f6f7f9;--c-card:#fff;--c-line:#e4e7ec;--c-text:#1f2329;--c-sub:#6b7280;
+  --c-brand:#e8a800;--c-brand-bg:#fff7e0;--c-sidebar:#1e2430;--c-sidebar-text:#aab4c4;
+  --c-get:#16a34a;--c-get-bg:#eafaf0;--c-post:#2563eb;--c-post-bg:#eaf1fe;
+  --c-put:#d97706;--c-put-bg:#fdf3e3;--c-del:#dc2626;--c-del-bg:#fdecec;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;background:var(--c-bg);color:var(--c-text);line-height:1.65}
+.layout{display:flex;min-height:100vh}
+/* ===== 侧边栏 ===== */
+.sidebar{width:300px;min-width:300px;background:var(--c-sidebar);color:var(--c-sidebar-text);position:sticky;top:0;height:100vh;overflow-y:auto;padding:20px 0}
+.sidebar .brand{padding:4px 24px 16px;border-bottom:1px solid #2c3444;margin-bottom:14px}
+.sidebar .brand b{color:#fff;font-size:17px;display:block}
+.sidebar .brand span{font-size:12px;color:#8a94a6}
+.sidebar input{width:calc(100% - 32px);margin:0 16px 14px;padding:8px 12px;border-radius:6px;border:1px solid #333d50;background:#14181f;color:#d7dde8;font-size:13px;outline:none}
+.sidebar nav{font-size:13px}
+.sidebar .group{padding:10px 24px 4px;color:#5d6b82;font-size:12px;letter-spacing:1px;font-weight:600}
+.sidebar a{display:block;padding:7px 24px;color:var(--c-sidebar-text);text-decoration:none;border-left:3px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar a:hover{background:#262e3d;color:#fff}
+.sidebar a .m{display:inline-block;width:52px;font-size:11px;font-weight:700;margin-right:8px;text-align:center;border-radius:3px;padding:1px 0}
+.m-get{background:#164a2c;color:#4ade80}.m-post{background:#1e3a8a;color:#93c5fd}.m-put{background:#5b3a12;color:#fcd34d}.m-del{background:#5f1f1f;color:#fca5a5}
+/* ===== 主内容 ===== */
+.main{flex:1;max-width:1100px;padding:36px 40px 80px}
+.hero{margin-bottom:30px}
+.hero h1{font-size:28px;font-weight:700;margin-bottom:8px}
+.hero p{color:var(--c-sub);font-size:14px}
+.kv{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 30px}
+.kv .item{background:var(--c-card);border:1px solid var(--c-line);border-radius:10px;padding:12px 16px;min-width:150px}
+.kv .item b{display:block;font-size:12px;color:var(--c-sub);font-weight:500}
+.kv .item span{font-size:15px;font-weight:600}
+.block{background:var(--c-card);border:1px solid var(--c-line);border-radius:12px;padding:24px;margin-bottom:28px}
+.block h2{font-size:20px;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--c-brand-bg)}
+.block h2 .num{display:inline-block;background:var(--c-brand);color:#333;width:26px;height:26px;line-height:26px;text-align:center;border-radius:6px;font-size:14px;margin-right:10px}
+.sub-title{font-size:15px;font-weight:700;color:#374151;margin:22px 0 10px;padding-left:10px;border-left:4px solid var(--c-brand)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 14px;table-layout:fixed}
+th{background:#f3f4f6;text-align:left;font-weight:600;color:#374151}
+th,td{border:1px solid var(--c-line);padding:8px 10px;word-break:break-all}
+td code,th code{background:#f3f4f6;border-radius:4px;padding:1px 5px;font-size:12px;font-family:Consolas,Monaco,monospace}
+pre{background:#14181f;color:#e2e8f0;border-radius:8px;padding:14px 16px;font-size:12.5px;overflow-x:auto;font-family:Consolas,Monaco,monospace;line-height:1.6;margin:8px 0 14px}
+.api{border:1px solid var(--c-line);border-radius:12px;margin-bottom:18px;overflow:hidden;background:var(--c-card)}
+.api-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--c-line);flex-wrap:wrap}
+.method{font-size:12px;font-weight:700;border-radius:5px;padding:3px 10px;color:#fff;letter-spacing:.5px}
+.method.get{background:var(--c-get)}.method.post{background:var(--c-post)}.method.put{background:var(--c-put)}.method.del{background:var(--c-del)}
+.url{font-family:Consolas,Monaco,monospace;font-size:14px;font-weight:600}
+.auth{margin-left:auto;font-size:12px;color:var(--c-sub)}
+.auth .tag{display:inline-block;padding:2px 8px;border-radius:20px;font-weight:600}
+.tag-yes{background:var(--c-get-bg);color:var(--c-get)}.tag-no{background:#f3f4f6;color:#6b7280}
+.api-body{padding:16px 18px}
+.api-body h4{font-size:13px;color:#374151;margin:12px 0 6px}
+.api-body h4:first-child{margin-top:0}
+.api-desc{font-size:13.5px;color:#374151;margin-bottom:4px}
+.tip{background:var(--c-brand-bg);border-left:4px solid var(--c-brand);padding:10px 14px;border-radius:0 8px 8px 0;font-size:13px;color:#5b4a00;margin:10px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.sidebar{display:none}.main{padding:20px 16px}.grid2{grid-template-columns:1fr}}
+/* 数据结构字典 */
+.dict{font-size:13px}
+.dict .cls{margin-bottom:16px}
+.dict .cls-name{font-weight:700;font-size:14px;color:#1f2329;background:#f3f4f6;padding:6px 10px;border-radius:6px;display:inline-block;margin-bottom:6px}
+footer{margin-top:40px;color:#9ca3af;font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><b>宠物洗护系统</b><span>接口文档 · v1.0</span></div>
+  <input id="search" type="text" placeholder="搜索接口 / URL / 描述...">
+  <nav id="nav">
+    <div class="group">公共约定</div>
+    <a href="#overview">系统总览</a>
+    <a href="#result">统一返回格式</a>
+    <a href="#auth">鉴权机制</a>
+    <a href="#error">错误码</a>
+    <a href="#status">订单状态常量</a>
+    <div class="group">用户端 /user/**</div>
+    <a href="#u-login"><span class="m m-post">POST</span>微信登录</a>
+    <a href="#u-shop"><span class="m m-get">GET</span>店铺营业状态</a>
+    <a href="#u-category"><span class="m m-get">GET</span>服务分类列表</a>
+    <a href="#u-dish"><span class="m m-get">GET</span>服务项目列表</a>
+    <a href="#u-setmeal"><span class="m m-get">GET</span>护理套餐</a>
+    <a href="#u-cart"><span class="m m-post">POST</span>购物车</a>
+    <a href="#u-address"><span class="m m-get">GET</span>地址簿</a>
+    <a href="#u-order"><span class="m m-post">POST</span>用户订单</a>
+    <div class="group">管理端 /admin/**</div>
+    <a href="#a-employee"><span class="m m-post">POST</span>员工管理</a>
+    <a href="#a-shop"><span class="m m-put">PUT</span>店铺营业状态</a>
+    <a href="#a-category"><span class="m m-post">POST</span>服务分类管理</a>
+    <a href="#a-dish"><span class="m m-post">POST</span>服务项目管理</a>
+    <a href="#a-setmeal"><span class="m m-post">POST</span>护理套餐管理</a>
+    <a href="#a-order"><span class="m m-get">GET</span>订单管理</a>
+    <a href="#a-workspace"><span class="m m-get">GET</span>工作台</a>
+    <a href="#a-report"><span class="m m-get">GET</span>数据报表</a>
+    <a href="#a-upload"><span class="m m-post">POST</span>文件上传</a>
+    <div class="group">支付回调</div>
+    <a href="#notify"><span class="m m-post">POST</span>支付回调</a>
+    <div class="group">数据结构</div>
+    <a href="#dict-dto">DTO（请求对象）</a>
+    <a href="#dict-vo">VO（响应对象）</a>
+    <a href="#dict-entity">实体（Entity）</a>
+  </nav>
+</aside>
+
+<main class="main">
+<div class="hero" id="overview">
+  <h1>宠物洗护系统 · 接口文档</h1>
+  <p>苍穹外卖改造版（宠物洗护行业）—— 后端 Spring Boot 2.7 + MyBatis + Redis + WebSocket + 阿里云 OSS，管理后台 Vue2 + 小程序 uni-app。本副本运行在后端 8083 / 管理端 8084。</p>
+  <div class="kv">
+    <div class="item"><b>后端地址</b><span>http://localhost:8083</span></div>
+    <div class="item"><b>管理后台</b><span>http://localhost:8084</span></div>
+    <div class="item"><b>管理员账号</b><span>admin / 123456</span></div>
+    <div class="item"><b>数据库</b><span>pet_wash</span></div>
+    <div class="item"><b>接口总数</b><span>约 55 个</span></div>
+  </div>
+  <div class="tip">接口统一返回 <code>Result&lt;T&gt;</code>：<code>code=1</code> 成功、<code>code=0</code> 失败；分页接口返回 <code>PageResult{total, records}</code>。表名改造：category→service_category、dish→pet_service、dish_flavor→pet_service_spec、setmeal→care_package、setmeal_dish→care_package_service（实体字段名不变）。</div>
+</div>
+
+<div class="block" id="result">
+  <h2><span class="num">1</span>统一返回格式 Result</h2>
+  <table>
+    <colgroup><col style="width:20%"><col style="width:20%"><col style="width:60%"></colgroup>
+    <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+    <tr><td>code</td><td>Integer</td><td>1 = 成功；0 = 失败（业务异常）</td></tr>
+    <tr><td>msg</td><td>String</td><td>错误信息（成功时为空）</td></tr>
+    <tr><td>data</td><td>T</td><td>业务数据</td></tr>
+  </table>
+  <p style="font-size:13px;color:var(--c-sub)">分页接口的 data 为 <code>PageResult{ total: long 总记录数, records: List 当前页数据 }</code>。</p>
+</div>
+
+<div class="block" id="auth">
+  <h2><span class="num">2</span>鉴权机制（JWT）</h2>
+  <p style="font-size:13.5px">除标注"无需登录"的接口外，所有 <code>/admin/**</code> 与 <code>/user/**</code> 请求都必须在请求头携带 <code>token</code>：</p>
+  <pre>token: eyJhbGciOiJIUzI1NiJ9....</pre>
+  <table>
+    <colgroup><col style="width:22%"><col style="width:38%"><col style="width:40%"></colgroup>
+    <tr><th>放行路径</th><th>说明</th><th>Token 载荷</th></tr>
+    <tr><td>/admin/employee/login</td><td>员工登录（换取管理端 token）</td><td>empId</td></tr>
+    <tr><td>/user/user/login</td><td>微信登录（换取用户端 token）</td><td>userId</td></tr>
+    <tr><td>/user/shop/status</td><td>店铺营业状态（顾客未登录也要看）</td><td>—</td></tr>
+  </table>
+  <p style="font-size:13px;color:var(--c-sub)">校验失败返回 HTTP 401；通过后用户/员工 id 存入 ThreadLocal（BaseContext），业务层用 <code>BaseContext.getCurrentId()</code> 获取。</p>
+</div>
+
+<div class="block" id="error">
+  <h2><span class="num">3</span>错误码与异常提示</h2>
+  <table>
+    <colgroup><col style="width:26%"><col style="width:74%"></colgroup>
+    <tr><th>msg（data 返回）</th><th>触发场景</th></tr>
+    <tr><td>账号不存在</td><td>员工登录，用户名查不到</td></tr>
+    <tr><td>密码错误</td><td>员工登录，MD5 比对失败</td></tr>
+    <tr><td>账号被锁定</td><td>员工账号 status=0 被停用</td></tr>
+    <tr><td>用户未登录</td><td>用户端接口未带有效 token</td></tr>
+    <tr><td>购物车数据为空，不能下单</td><td>下单时购物车为空</td></tr>
+    <tr><td>用户地址为空，不能下单</td><td>下单时地址簿 id 无效</td></tr>
+    <tr><td>订单状态错误</td><td>状态机流转前置校验失败（拒单/派送/完成时状态不对）</td></tr>
+    <tr><td>订单不存在</td><td>催单/取消时订单 id 无效</td></tr>
+    <tr><td>起售中的服务项目不能删除</td><td>删除服务时存在起售中的项目</td></tr>
+    <tr><td>当前服务项目关联了套餐，不能删除</td><td>服务被护理套餐引用</td></tr>
+    <tr><td>当前分类关联了服务项目/套餐，不能删除</td><td>删除非空分类</td></tr>
+    <tr><td>套餐内包含未启售服务项目，无法启售</td><td>套餐启售校验</td></tr>
+    <tr><td>xx 已存在</td><td>唯一键冲突（如用户名重复），由 SQL 异常转换</td></tr>
+    <tr><td>文件上传失败 / 登录失败 / 未知错误</td><td>其他兜底异常</td></tr>
+  </table>
+</div>
+
+<div class="block" id="status">
+  <h2><span class="num">4</span>订单状态与支付状态常量</h2>
+  <div class="grid2">
+    <div>
+      <div class="sub-title">订单状态 orders.status</div>
+      <table>
+        <colgroup><col style="width:30%"><col style="width:70%"></colgroup>
+        <tr><th>值</th><th>含义</th></tr>
+        <tr><td>1</td><td>待付款</td></tr>
+        <tr><td>2</td><td>待接单</td></tr>
+        <tr><td>3</td><td>已接单</td></tr>
+        <tr><td>4</td><td>派送中（服务中）</td></tr>
+        <tr><td>5</td><td>已完成</td></tr>
+        <tr><td>6</td><td>已取消</td></tr>
+      </table>
+    </div>
+    <div>
+      <div class="sub-title">支付状态 orders.pay_status</div>
+      <table>
+        <colgroup><col style="width:30%"><col style="width:70%"></colgroup>
+        <tr><th>值</th><th>含义</th></tr>
+        <tr><td>0</td><td>未支付</td></tr>
+        <tr><td>1</td><td>已支付</td></tr>
+        <tr><td>2</td><td>已退款</td></tr>
+      </table>
+      <div class="tip" style="margin-top:10px">定时任务兜底：待付款超 15 分钟自动取消（每分钟扫描）；派送中超 60 分钟自动完成（每天 1 点）。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 用户端接口 ===== -->
+<div class="sub-title" style="font-size:18px;margin-top:36px">用户端接口 /user/**（小程序调用，除登录/店铺状态外均需用户 token）</div>
+
+<div class="api" id="u-login">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/user/user/login</code><span class="auth"><span class="tag tag-no">无需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">微信登录：用微信 code 换 openid，首次登录自动注册，返回用户信息与 JWT token。</div>
+    <h4>请求参数（JSON Body）</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>code</td><td>string</td><td>必填，微信登录临时凭证</td></tr>
+    </table>
+    <h4>响应 data（UserLoginVO）</h4>
+    <pre>{ "id": 1, "openid": "oXxx...", "token": "eyJhbGciOiJIUzI1NiJ9...." }</pre>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">UserController.login → UserServiceImpl.login：WeChatUtil.getOpenid(code) 调微信接口 → userMapper.getByOpenId 查用户 → 不存在则自动注册（openid+createTime）→ JwtUtil.createJWT 生成 token（claims 含 userId）</p>
+  </div>
+</div>
+
+<div class="api" id="u-shop">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/user/shop/status</code><span class="auth"><span class="tag tag-no">无需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">获取店铺营业状态（Redis 读取 SHOP_STATUS）。</div>
+    <h4>响应 data</h4>
+    <pre>1   // 1 营业中，0 打烊中</pre>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">user/ShopController.getStatus → redisTemplate.opsForValue().get("SHOP_STATUS")。注意：Redis 中该 key 必须存在（用管理端"营业状态"接口写入），否则返回 500。</p>
+  </div>
+</div>
+
+<div class="api" id="u-category">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/user/category/list?type=1</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">查询启用的服务分类列表（type=1 服务分类；type=2 套餐分类）。</div>
+    <h4>请求参数</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>type</td><td>integer</td><td>可选，1 服务分类 / 2 套餐分类</td></tr>
+    </table>
+    <h4>响应 data：List&lt;Category&gt;</h4>
+    <pre>[{ "id": 1, "type": 1, "name": "洗护美容", "sort": 1, "status": 1, "createTime": "...", "updateTime": "..." }]</pre>
+  </div>
+</div>
+
+<div class="api" id="u-dish">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/user/dish/list?categoryId=1</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">按分类查询启用的服务项目（含规格列表 flavors）。</div>
+    <h4>请求参数</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>categoryId</td><td>long</td><td>必填，服务分类 id</td></tr>
+    </table>
+    <h4>响应 data：List&lt;DishVO&gt;</h4>
+    <pre>[{ "id": 1, "name": "小型犬基础洗护", "categoryId": 1, "price": 45.00,
+    "image": "https://ddgg147.oss-cn-hangzhou.aliyuncs.com/xxx.jpg",
+    "description": "洗澡+吹干+基础修剪", "status": 1,
+    "flavors": [{ "id": 1, "name": "犬型", "value": "小型犬;中型犬" }] }]</pre>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">user/DishController.list → DishServiceImpl.listWithFlavor：先查启用服务 → 批量查规格（按 dishId 分组避免 N+1）→ 封装 DishVO.flavors</p>
+  </div>
+</div>
+
+<div class="api" id="u-setmeal">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/user/setmeal/list?categoryId=11</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">按分类查询启用的护理套餐。</div>
+    <h4>请求参数</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>categoryId</td><td>long</td><td>必填，套餐分类 id（type=2）</td></tr>
+    </table>
+    <h4>响应 data：List&lt;Setmeal&gt;</h4>
+    <pre>[{ "id": 1, "categoryId": 11, "name": "基础洗护套餐", "price": 58.00, "status": 1, "description": "..." }]</pre>
+  </div>
+</div>
+
+<div class="api" id="u-setmeal-dish">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/user/setmeal/dish/{id}</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">查询套餐内包含的服务项目列表。</div>
+    <h4>请求参数</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>id</td><td>long</td><td>路径参数，套餐 id</td></tr>
+    </table>
+    <h4>响应 data：List&lt;DishItemVO&gt;</h4>
+    <pre>[{ "name": "小型犬基础洗护", "copies": 1, "image": "...", "description": "..." }]</pre>
+  </div>
+</div>
+
+<!-- 购物车 -->
+<div class="api" id="u-cart">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/user/shoppingCart/add</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">加入购物车。同款（同用户+同服务/套餐+同规格）数量 +1，否则新增一条数量=1。</div>
+    <h4>请求参数（JSON Body：ShoppingCartDTO）</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>dishId</td><td>long</td><td>服务项目 id（服务与套餐二选一）</td></tr>
+      <tr><td>setmealId</td><td>long</td><td>护理套餐 id</td></tr>
+      <tr><td>dishFlavor</td><td>string</td><td>规格描述，如"犬型:小型犬;造型:泰迪装"</td></tr>
+    </table>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">ShoppingCartServiceImpl.add：按 userId+dishId/setmealId+dishFlavor 查同款 → 有则 updateNumberById(+1)，无则查服务/套餐信息并插入（数量1）</p>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/user/shoppingCart/list</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">查询当前用户购物车列表。</div>
+    <h4>响应 data：List&lt;ShoppingCart&gt;</h4>
+    <pre>[{ "id": 1, "name": "小型犬基础洗护", "dishId": 1, "dishFlavor": "犬型:小型犬", "number": 1, "amount": 45.00, "image": "..." }]</pre>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/user/shoppingCart/sub</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">购物车数量减 1，减到 0 删除该条。</div>
+    <h4>请求参数</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>dishId / setmealId / dishFlavor</td><td>—</td><td>同 add，用于定位购物车条目</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method del">DELETE</span><code class="url">/user/shoppingCart/clean</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">清空当前用户购物车（下单成功后由后端调用）。无请求参数。</div></div>
+</div>
+
+<!-- 地址簿 -->
+<div class="api" id="u-address">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/user/addressBook/list</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">查询当前用户全部收货地址。</div>
+    <h4>响应 data：List&lt;AddressBook&gt;</h4>
+    <pre>[{ "id": 1, "userId": 1, "consignee": "张三", "phone": "13800000000",
+    "provinceName": "辽宁省", "cityName": "大连市", "districtName": "甘井子区",
+    "detail": "某某小区1号楼", "label": "家", "isDefault": 1 }]</pre>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/user/addressBook</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">新增收货地址（body 为 AddressBook 对象，userId 由后端注入）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/user/addressBook</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">修改收货地址（按 id 更新）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method del">DELETE</span><code class="url">/user/addressBook?id=1</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">删除收货地址。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/user/addressBook/default</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">设置默认地址（body 传 {id}）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/user/addressBook/default</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">查询默认收货地址。</div></div>
+</div>
+
+<!-- 用户订单 -->
+<div class="api" id="u-order">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/user/order/submit</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">用户下单（核心接口）：校验地址与购物车 → 生成订单（状态=1待付款、未支付、订单号=毫秒时间戳）→ 复制购物车为订单明细 → 清空购物车。</div>
+    <h4>请求参数（JSON Body：OrdersSubmitDTO）</h4>
+    <table>
+      <colgroup><col style="width:24%"><col style="width:14%"><col style="width:62%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>addressBookId</td><td>long</td><td>必填，收货地址 id</td></tr>
+      <tr><td>payMethod</td><td>int</td><td>支付方式（1 微信支付）</td></tr>
+      <tr><td>remark</td><td>string</td><td>备注（可选）</td></tr>
+      <tr><td>estimatedDeliveryTime</td><td>datetime</td><td>预计送达时间（可选）</td></tr>
+      <tr><td>deliveryStatus</td><td>int</td><td>配送方式（1 即时配送 / 2 自取）</td></tr>
+      <tr><td>tablewareNumber / tablewareStatus / packAmount</td><td>int</td><td>餐具数/餐具状态/打包费（自取场景）</td></tr>
+      <tr><td>amount</td><td>decimal</td><td>订单总金额</td></tr>
+    </table>
+    <h4>响应 data（OrderSubmitVO）</h4>
+    <pre>{ "id": 1, "orderNumber": "1790077654294", "orderAmount": 45.00, "orderTime": "2026-09-22 19:45:54" }</pre>
+    <div class="tip">关键设计：订单明细是快照——下单时把服务名、价格、规格复制进 order_detail，之后改服务不影响历史订单。</div>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/user/order/payment</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">订单支付。本副本为【模拟支付】：返回假支付参数，同时直接调用 paySuccess 把订单置为"待接单/已支付"，并通过 WebSocket 推送来单提醒（type=1）。</div>
+    <h4>请求参数（JSON Body：OrdersPaymentDTO）</h4>
+    <table>
+      <colgroup><col style="width:24%"><col style="width:14%"><col style="width:62%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>orderNumber</td><td>string</td><td>必填，订单号</td></tr>
+      <tr><td>payMethod</td><td>int</td><td>支付方式（1 微信支付）</td></tr>
+    </table>
+    <h4>响应 data（OrderPaymentVO）</h4>
+    <pre>{ "nonceStr": "7ec9f87f-...", "paySign": "SIMULATED_PAY_SIGN",
+    "timeStamp": "1790077684", "signType": "RSA", "packageStr": "prepay_id=wx000..." }</pre>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">payment → paySuccess(orderNumber)：订单 1→2、payStatus 0→1、写结账时间 → webSocketServer.sendToAllClient({type:1, orderId, content:"订单号：xxx"})</p>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/user/order/historyOrders?pageNum=1&amp;pageSize=10&amp;status=2</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">分页查询当前用户历史订单（可带状态过滤）。</div>
+    <h4>请求参数</h4>
+    <table>
+      <colgroup><col style="width:24%"><col style="width:14%"><col style="width:62%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>pageNum / pageSize</td><td>int</td><td>页码 / 每页条数</td></tr>
+      <tr><td>status</td><td>int</td><td>可选，订单状态 1-6</td></tr>
+    </table>
+    <h4>响应 data：PageResult（records 为 OrderVO，含 orderDetailList 明细）</h4>
+    <pre>{ "total": 3, "records": [{ "id": 1, "number": "1790077654294", "status": 2,
+    "amount": 45.00, "orderTime": "...", "orderDetailList": [{ "name": "小型犬基础洗护", "number": 1, "amount": 45.00 }] }] }</pre>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/user/order/orderDetail/{id}</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">查询订单详情（订单 + 明细）。路径参数 id 为订单 id。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/user/order/cancel/{id}</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">用户取消订单：仅待付款(1)/待接单(2)可取消；待接单取消时标记退款（payStatus=2 模拟退款）→ 状态=6、原因"用户取消"。</div>
+    <h4>前置校验</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">订单状态 &gt; 2 抛"订单状态错误"（派送中/已完成不可由用户取消）</p>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/user/order/repetition/{id}</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">再来一单：把订单明细复制为购物车条目（排除 id、userId 换成当前用户、createTime=now）批量插入购物车。</div>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/user/order/reminder/{id}</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">用户催单：校验订单存在 → WebSocket 向管理后台推送催单提醒（type=2）。</div>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">reminder → webSocketServer.sendToAllClient({type:2, orderId, content:"订单号：xxx"}) → 管理端弹窗 + 播"催单"声音</p>
+  </div>
+</div>
+
+<!-- ===== 管理端接口：员工 ===== -->
+<div class="sub-title" style="font-size:18px;margin-top:36px">管理端接口 /admin/**（管理后台调用，除员工登录外均需管理端 token）</div>
+
+<div class="api" id="a-employee">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/admin/employee/login</code><span class="auth"><span class="tag tag-no">无需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">员工登录：用户名 + 密码（MD5 比对），返回员工信息与 JWT token。</div>
+    <h4>请求参数（JSON Body：EmployeeLoginDTO）</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>username</td><td>string</td><td>必填，用户名</td></tr>
+      <tr><td>password</td><td>string</td><td>必填，明文密码（后端 MD5 后比对）</td></tr>
+    </table>
+    <h4>响应 data（EmployeeLoginVO）</h4>
+    <pre>{ "id": 1, "userName": "admin", "name": "管理员", "token": "eyJhbGciOiJIUzI1NiJ9...." }</pre>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">EmployeeServiceImpl.login：getByUsername → DigestUtils.md5DigestAsHex 比对 → status=0 抛"账号被锁定" → Controller 生成 JWT（claims 含 empId）</p>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/admin/employee/logout</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">退出登录（前端丢弃 token 即可，后端无状态）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/admin/employee</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">新增员工。</div>
+    <h4>请求参数（JSON Body：EmployeeDTO）</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>username</td><td>string</td><td>必填，用户名（唯一）</td></tr>
+      <tr><td>name</td><td>string</td><td>必填，姓名</td></tr>
+      <tr><td>phone</td><td>string</td><td>手机号</td></tr>
+      <tr><td>sex</td><td>string</td><td>性别</td></tr>
+      <tr><td>idNumber</td><td>string</td><td>身份证号</td></tr>
+    </table>
+    <div class="tip">密码默认 123456（MD5 存储）；用户名重复时全局异常返回"xx 已存在"。</div>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/employee/page?page=1&amp;pageSize=10&amp;name=</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">分页查询员工（可按姓名模糊查询）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/admin/employee/status/{status}?id=1</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">启用/停用员工账号（status：1 启用 / 0 停用，id 为查询参数）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/employee/{id}</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">按 id 查询员工（用于编辑回显）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/admin/employee</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">修改员工信息（按 id 更新，body 为 EmployeeDTO）。</div></div>
+</div>
+
+<!-- ===== 管理端：店铺 ===== -->
+<div class="api" id="a-shop">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/admin/shop/{status}</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">设置店铺营业状态（写入 Redis SHOP_STATUS）。</div>
+    <h4>请求参数</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>status</td><td>int</td><td>路径参数，1 营业 / 0 打烊</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/shop/status</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">查询当前营业状态（Redis 读取）。</div></div>
+</div>
+
+<!-- ===== 管理端：服务分类 ===== -->
+<div class="api" id="a-category">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/admin/category</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">新增服务分类。</div>
+    <h4>请求参数（JSON Body：CategoryDTO）</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>type</td><td>int</td><td>1 服务分类 / 2 套餐分类</td></tr>
+      <tr><td>name</td><td>string</td><td>分类名称</td></tr>
+      <tr><td>sort</td><td>int</td><td>排序号</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/category/page?page=1&amp;pageSize=10&amp;name=&amp;type=</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">分页查询服务分类（可按名称、类型过滤）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method del">DELETE</span><code class="url">/admin/category?id=1</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">删除分类。分类下存在服务/套餐时抛"当前分类关联了服务项目/套餐，不能删除"。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/admin/category</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">修改分类（按 id 更新 name/sort/type）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/admin/category/status/{status}?id=1</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">启用/停用分类（status：1 / 0）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/category/list?type=1</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">查询分类列表（管理端下拉选择用，不区分启用状态）。</div></div>
+</div>
+
+<!-- ===== 管理端：服务项目 ===== -->
+<div class="api" id="a-dish">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/admin/dish</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">新增服务项目（含规格列表）。</div>
+    <h4>请求参数（JSON Body：DishDTO）</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>name</td><td>string</td><td>服务项目名称</td></tr>
+      <tr><td>categoryId</td><td>long</td><td>所属服务分类 id</td></tr>
+      <tr><td>price</td><td>decimal</td><td>价格（元）</td></tr>
+      <tr><td>image</td><td>string</td><td>图片 url（OSS 上传返回）</td></tr>
+      <tr><td>description</td><td>string</td><td>描述</td></tr>
+      <tr><td>status</td><td>int</td><td>1 起售 / 0 停售</td></tr>
+      <tr><td>flavors</td><td>array</td><td>规格列表 [{name, value}]，如 [{name:"犬型", value:"小型犬;中型犬"}]</td></tr>
+    </table>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">DishServiceImpl.saveWithFlavor：insert(pet_service) 回填主键 id → 规格列表逐一 setDishId → insertBatch 批量插入 pet_service_spec</p>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/dish/page?page=1&amp;pageSize=10&amp;name=&amp;categoryId=&amp;status=</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">分页查询服务项目（可按名称/分类/状态过滤，返回含 categoryName）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/dish/{id}</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">按 id 查询服务项目（含规格，编辑回显用）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/admin/dish</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">修改服务项目（body 为 DishDTO 含 id）。规格采用"先删后插"策略。</div>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">updateWithFlavor：更新基本信息 → deleteByDishId 删旧规格 → 重新插入新规格</p>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method del">DELETE</span><code class="url">/admin/dish?ids=1,2,3</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">批量删除服务项目（连带删除规格）。起售中的项目或被套餐关联的项目不能删。</div>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">deleteBatch：逐个校验 status=1 抛"DISH_ON_SALE" → setmealDishMapper 查关联套餐 → 逐个 deleteById + deleteByDishId</p>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/admin/dish/status/{status}?id=1</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">启售/停售服务项目。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/dish/list?categoryId=1</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">按分类查询服务项目（套餐配菜选择用）。</div></div>
+</div>
+
+<!-- ===== 管理端：护理套餐 ===== -->
+<div class="api" id="a-setmeal">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/admin/setmeal</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">新增护理套餐（含套餐内服务明细）。</div>
+    <h4>请求参数（JSON Body：SetmealDTO）</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>categoryId</td><td>long</td><td>套餐分类 id（type=2）</td></tr>
+      <tr><td>name / price / status / description / image</td><td>—</td><td>套餐基础信息</td></tr>
+      <tr><td>setmealDishes</td><td>array</td><td>套餐明细 [{dishId, name, price, copies}]</td></tr>
+    </table>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">SetmealServiceImpl.saveWithDish：insert(care_package) 回填 id → 明细逐一 setSetmealId → insertBatch(care_package_service)</p>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/setmeal/page?page=1&amp;pageSize=10&amp;name=&amp;categoryId=&amp;status=</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">分页查询护理套餐。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/setmeal/{id}</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">按 id 查询套餐（含 setmealDishes 明细）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/admin/setmeal</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">修改套餐（先删后插明细）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method del">DELETE</span><code class="url">/admin/setmeal?ids=1</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">批量删除套餐（起售中不能删，连带删除明细）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/admin/setmeal/status/{status}?id=1</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">启售/停售套餐。启售时校验套餐内服务全部起售，否则抛"套餐内包含未启售服务项目，无法启售"。</div>
+  </div>
+</div>
+
+<!-- ===== 管理端：订单 ===== -->
+<div class="api" id="a-order">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/order/conditionSearch?page=1&amp;pageSize=10&amp;number=&amp;phone=&amp;status=&amp;beginTime=&amp;endTime=</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">分页条件查询订单（订单号/手机号模糊、状态、时间范围），返回每单的"服务项目名*数量;"拼接字符串 orderDishes。</div>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/order/statistics</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">订单状态数量统计（待接单/已接单/派送中）。</div>
+    <h4>响应 data（OrderStatisticsVO）</h4>
+    <pre>{ "toBeConfirmed": 1, "confirmed": 0, "deliveryInProgress": 0 }</pre>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/order/details/{id}</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">订单详情（含明细列表）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/admin/order/confirm</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">接单：订单状态 2 → 3。</div>
+    <h4>请求参数（JSON Body）</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>id</td><td>long</td><td>必填，订单 id</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/admin/order/rejection</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">拒单：仅待接单(2)可拒，已支付则模拟退款 → 状态=6、记录拒单原因。</div>
+    <h4>请求参数（JSON Body：OrdersRejectionDTO）</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>id</td><td>long</td><td>订单 id</td></tr>
+      <tr><td>rejectionReason</td><td>string</td><td>拒单原因（必填）</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/admin/order/cancel</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">商家取消订单：已支付模拟退款 → 状态=6、记录取消原因。</div>
+    <h4>请求参数（JSON Body：OrdersCancelDTO）</h4>
+    <table>
+      <colgroup><col style="width:22%"><col style="width:18%"><col style="width:60%"></colgroup>
+      <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+      <tr><td>id</td><td>long</td><td>订单 id</td></tr>
+      <tr><td>cancelReason</td><td>string</td><td>取消原因（必填）</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/admin/order/delivery/{id}</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">派送/开始服务：仅已接单(3)可操作，状态 3 → 4。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method put">PUT</span><code class="url">/admin/order/complete/{id}</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">完成订单：仅派送中(4)可操作，状态 4 → 5、写送达时间。</div>
+    <div class="tip">已修复原项目 bug：此前 setId 误用为新对象 id（null）且状态误设为 CONFIRMED(3)，导致完成无效、销量统计（依赖 status=5）无数据。</div>
+  </div>
+</div>
+
+<!-- ===== 管理端：工作台 ===== -->
+<div class="api" id="a-workspace">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/workspace/businessData</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">工作台今日数据。</div>
+    <h4>响应 data（BusinessDataVO）</h4>
+    <pre>{ "turnover": 103.00, "validOrderCount": 2, "orderCompletionRate": 100.0,
+    "unitPrice": 51.50, "newUsers": 1 }</pre>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/workspace/overviewOrders</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">订单总览（待接单/待派送/已完成/已取消/全部数量）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/workspace/overviewDishes</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">服务项目总览（已启售 sold / 已停售 discontinued 数量）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/workspace/overviewSetmeals</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">护理套餐总览（已启售 / 已停售数量）。</div></div>
+</div>
+
+<!-- ===== 管理端：报表 ===== -->
+<div class="api" id="a-report">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/report/turnoverStatistics?begin=2026-09-01&amp;end=2026-09-22</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">营业额统计（按天，仅统计已完成订单 status=5）。</div>
+    <h4>响应 data（TurnoverReportVO）</h4>
+    <pre>{ "dateList": "2026-09-01,2026-09-02,...", "turnoverList": "0.0,0.0,103.0,..." }</pre>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">ReportServiceImpl.getTurnover：遍历日期 → orderMapper.sumByMap({status:5, begin, end}) → SQL：select sum(amount) from orders where status=5 and order_time between ...</p>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/report/userStatistics?begin=&amp;end=</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">用户统计（每日新增 + 截至每日总用户）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/report/ordersStatistics?begin=&amp;end=</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">订单统计（每日订单数/有效订单数/完成率 + 合计）。</div></div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/report/top10?begin=&amp;end=</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">销量排名 Top10。</div>
+    <h4>响应 data（SalesTop10ReportVO）</h4>
+    <pre>{ "nameList": "小型犬基础洗护,SPA水疗,...", "numberList": "5,3,..." }</pre>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">SQL：select od.name, sum(od.number) from order_detail od, orders o where od.order_id=o.id and o.status=5 group by od.name order by number desc limit 10</p>
+  </div>
+</div>
+
+<div class="api">
+  <div class="api-head"><span class="method get">GET</span><code class="url">/admin/report/export?begin=&amp;end=</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body"><div class="api-desc">导出运营数据报表（POI 生成 Excel，通过响应流下载）。</div></div>
+</div>
+
+<!-- ===== 管理端：上传 ===== -->
+<div class="api" id="a-upload">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/admin/common/upload</code><span class="auth"><span class="tag tag-yes">需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">文件上传（multipart/form-data，字段名 file），上传阿里云 OSS 返回可访问 url。</div>
+    <h4>实现链路</h4>
+    <p class="api-desc" style="font-size:13px;color:var(--c-sub)">CommonController.upload：取原始文件名后缀 → UUID 生成 objectName → aliOssUtil.upload 上传 → 返回 url（当前配置 bucket=ddgg147，region=oss-cn-hangzhou）</p>
+  </div>
+</div>
+
+<!-- ===== 支付回调 ===== -->
+<div class="api" id="notify">
+  <div class="api-head"><span class="method post">POST</span><code class="url">/notify/paySuccess</code><span class="auth"><span class="tag tag-no">无需登录</span></span></div>
+  <div class="api-body">
+    <div class="api-desc">微信支付成功回调（真实微信环境下由微信服务器调用）。本副本为模拟支付，此接口平时不被调用。</div>
+  </div>
+</div>
+
+<!-- ===== 数据结构字典 ===== -->
+<div class="sub-title" style="font-size:18px;margin-top:36px">数据结构字典</div>
+
+<div class="block" id="dict-dto">
+  <h2><span class="num">D</span>DTO（请求对象）</h2>
+  <div class="dict">
+    <div class="cls"><span class="cls-name">UserLoginDTO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>code</th><td>string</td><td>微信登录 code</td></tr></table></div>
+    <div class="cls"><span class="cls-name">EmployeeLoginDTO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>username / password</th><td>string</td><td>用户名 / 密码</td></tr></table></div>
+    <div class="cls"><span class="cls-name">EmployeeDTO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, username, name, phone, sex, idNumber</th><td>—</td><td>员工信息（id 修改时必填）</td></tr></table></div>
+    <div class="cls"><span class="cls-name">CategoryDTO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, type, name, sort</th><td>—</td><td>分类信息</td></tr></table></div>
+    <div class="cls"><span class="cls-name">DishDTO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, name, categoryId, price, image, description, status</th><td>—</td><td>服务项目信息</td></tr><tr><th>flavors</th><td>List&lt;DishFlavor&gt;</td><td>规格 [{name, value}]</td></tr></table></div>
+    <div class="cls"><span class="cls-name">SetmealDTO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, categoryId, name, price, status, description, image</th><td>—</td><td>套餐信息</td></tr><tr><th>setmealDishes</th><td>List&lt;SetmealDish&gt;</td><td>套餐明细 [{dishId, name, price, copies}]</td></tr></table></div>
+    <div class="cls"><span class="cls-name">ShoppingCartDTO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>dishId / setmealId / dishFlavor</th><td>—</td><td>购物车定位（服务或套餐 + 规格）</td></tr></table></div>
+    <div class="cls"><span class="cls-name">OrdersSubmitDTO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>addressBookId, payMethod, remark, estimatedDeliveryTime, deliveryStatus, tablewareNumber, tablewareStatus, packAmount, amount</th><td>—</td><td>下单参数</td></tr></table></div>
+    <div class="cls"><span class="cls-name">OrdersPaymentDTO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>orderNumber / payMethod</th><td>—</td><td>订单号 / 支付方式</td></tr></table></div>
+    <div class="cls"><span class="cls-name">OrdersCancelDTO / OrdersRejectionDTO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id / cancelReason / rejectionReason</th><td>—</td><td>取消/拒单参数</td></tr></table></div>
+    <div class="cls"><span class="cls-name">OrdersPageQueryDTO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>page, pageSize, number, phone, status, beginTime, endTime, userId</th><td>—</td><td>订单分页条件</td></tr></table></div>
+  </div>
+</div>
+
+<div class="block" id="dict-vo">
+  <h2><span class="num">V</span>VO（响应对象）</h2>
+  <div class="dict">
+    <div class="cls"><span class="cls-name">UserLoginVO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id / openid / token</th><td>—</td><td>用户登录响应</td></tr></table></div>
+    <div class="cls"><span class="cls-name">EmployeeLoginVO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id / userName / name / token</th><td>—</td><td>员工登录响应</td></tr></table></div>
+    <div class="cls"><span class="cls-name">DishVO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, name, categoryId, price, image, description, status, updateTime, categoryName</th><td>—</td><td>服务项目视图</td></tr><tr><th>flavors</th><td>List&lt;DishFlavor&gt;</td><td>规格列表</td></tr></table></div>
+    <div class="cls"><span class="cls-name">SetmealVO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>…基础字段…, categoryName</th><td>—</td><td>套餐视图</td></tr><tr><th>setmealDishes</th><td>List&lt;SetmealDish&gt;</td><td>套餐明细</td></tr></table></div>
+    <div class="cls"><span class="cls-name">OrderSubmitVO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id / orderNumber / orderAmount / orderTime</th><td>—</td><td>下单响应</td></tr></table></div>
+    <div class="cls"><span class="cls-name">OrderPaymentVO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>nonceStr, paySign, timeStamp, signType, packageStr</th><td>—</td><td>支付参数（副本为模拟值）</td></tr></table></div>
+    <div class="cls"><span class="cls-name">OrderVO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>继承 Orders 全部字段</th><td>—</td><td>订单视图</td></tr><tr><th>orderDetailList</th><td>List&lt;OrderDetail&gt;</td><td>订单明细</td></tr><tr><th>orderDishes</th><td>string</td><td>管理端拼接串"服务名*数量;"</td></tr></table></div>
+    <div class="cls"><span class="cls-name">OrderStatisticsVO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>toBeConfirmed / confirmed / deliveryInProgress</th><td>int</td><td>各状态订单数</td></tr></table></div>
+    <div class="cls"><span class="cls-name">BusinessDataVO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>turnover, validOrderCount, orderCompletionRate, unitPrice, newUsers</th><td>—</td><td>工作台今日数据</td></tr></table></div>
+    <div class="cls"><span class="cls-name">TurnoverReportVO / UserReportVO / OrderReportVO / SalesTop10ReportVO</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>dateList / xxxList</th><td>string</td><td>逗号分隔的日期与数值串（前端拆数组画图）</td></tr></table></div>
+  </div>
+</div>
+
+<div class="block" id="dict-entity">
+  <h2><span class="num">E</span>实体（Entity，对应数据库表）</h2>
+  <div class="dict">
+    <div class="cls"><span class="cls-name">service_category（Category）</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, type(1服务/2套餐), name, sort, status, createTime, updateTime, createUser, updateUser</th><td>—</td><td>服务分类表（原 category）</td></tr></table></div>
+    <div class="cls"><span class="cls-name">pet_service（Dish）</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, name, categoryId, price, image, description, status, createTime, updateTime, createUser, updateUser</th><td>—</td><td>服务项目表（原 dish）</td></tr></table></div>
+    <div class="cls"><span class="cls-name">pet_service_spec（DishFlavor）</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, dishId, name, value</th><td>—</td><td>服务规格表（原 dish_flavor，字段名 dishId 保留）</td></tr></table></div>
+    <div class="cls"><span class="cls-name">care_package（Setmeal）</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, categoryId, name, price, status, description, image, createTime, updateTime, createUser, updateUser</th><td>—</td><td>护理套餐表（原 setmeal）</td></tr></table></div>
+    <div class="cls"><span class="cls-name">care_package_service（SetmealDish）</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, setmealId, dishId, name, price, copies</th><td>—</td><td>套餐明细表（原 setmeal_dish）</td></tr></table></div>
+    <div class="cls"><span class="cls-name">shopping_cart（ShoppingCart）</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, name, userId, dishId, setmealId, dishFlavor, number, amount, image, createTime</th><td>—</td><td>购物车</td></tr></table></div>
+    <div class="cls"><span class="cls-name">orders（Orders）</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, number, status(1-6), userId, addressBookId, orderTime, checkoutTime, payMethod, payStatus(0/1/2), amount, remark, userName, phone, address, consignee, cancelReason, rejectionReason, cancelTime, estimatedDeliveryTime, deliveryStatus, deliveryTime, packAmount, tablewareNumber, tablewareStatus</th><td>—</td><td>订单主表</td></tr></table></div>
+    <div class="cls"><span class="cls-name">order_detail（OrderDetail）</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, name, orderId, dishId, setmealId, dishFlavor, number, amount, image</th><td>—</td><td>订单明细（下单时快照）</td></tr></table></div>
+    <div class="cls"><span class="cls-name">address_book（AddressBook）</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, userId, consignee, phone, sex, provinceCode/Name, cityCode/Name, districtCode/Name, detail, label, isDefault</th><td>—</td><td>收货地址</td></tr></table></div>
+    <div class="cls"><span class="cls-name">employee（Employee）</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, username, name, password(MD5), phone, sex, idNumber, status, createTime, updateTime, createUser, updateUser</th><td>—</td><td>员工</td></tr></table></div>
+    <div class="cls"><span class="cls-name">user（User）</span><table><colgroup><col style="width:24%"><col style="width:18%"><col style="width:58%"></colgroup><tr><th>id, openid, name, phone, sex, idNumber, avatar, createTime</th><td>—</td><td>微信用户</td></tr></table></div>
+  </div>
+</div>
+
+<footer>宠物洗护系统（苍穹外卖改造）· 接口文档 · 后端端口 8083 · 生成于 2026-09-22</footer>
+</main>
+</div>
+<script>
+(function(){
+  var input=document.getElementById('search'),nav=document.getElementById('nav');
+  var links=nav.querySelectorAll('a');
+  var apis=document.querySelectorAll('.api');
+  input.addEventListener('input',function(){
+    var q=input.value.trim().toLowerCase();
+    links.forEach(function(a){var hit=a.textContent.toLowerCase().indexOf(q)>-1;a.style.display=hit?'block':'none';});
+    apis.forEach(function(api){var hit=api.textContent.toLowerCase().indexOf(q)>-1;api.style.display=hit?'':'none';});
+  });
+})();
+</script>
+</body>
+</html>
+
+
+</main>
+</div>
+</body>
+</html>
