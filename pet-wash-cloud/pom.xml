@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.7.3</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.hjj.petwash</groupId>
+    <artifactId>pet-wash-cloud</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>pet-wash-cloud</name>
+    <description>宠物洗护 - 微服务工程父项目</description>
+
+    <modules>
+        <module>pet-gateway</module>
+        <module>pet-user</module>
+        <module>pet-catalog</module>
+        <module>pet-order</module>
+        <module>pet-inventory</module>
+        <module>pet-notification</module>
+        <module>pet-report</module>
+        <module>pet-seckill</module>
+    </modules>
+
+    <!--
+        版本对齐说明（重要，勿随意改动）：
+        本机 Nacos Server 版本为 2.2.0，对应的组件组合为
+          Spring Cloud Alibaba 2021.0.5.0 + Spring Cloud 2021.0.5 + Spring Boot 2.7.3
+        Spring Boot 2.7 官方支持 JDK 8 ~ 19，本工程已在 JDK 17 上完成编译与回归验证；
+        未选 2023.x（那代要求 Boot 3.2 + JDK 17 + jakarta 命名空间，需整体迁移 javax）。
+        JDK 17 的强封装会拦截 Seata / RocketMQ 的反射调用，启动参数必须带
+        add-opens（见 start-all.sh 的 start_jar），缺了会在运行时抛
+        InaccessibleObjectException。
+    -->
+    <properties>
+        <java.version>17</java.version>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <spring-cloud.version>2021.0.5</spring-cloud.version>
+        <spring-cloud-alibaba.version>2021.0.5.0</spring-cloud-alibaba.version>
+        <!--
+            Lombok 必须显式锁版本：
+            Spring Boot 2.7.3 默认带的是 1.18.24，该版本在 JDK 16+ 上运行 javac 会抛
+            Fatal error compiling: java.lang.NoSuchFieldError: com.sun.tools.javac.tree.JCTree
+            1.18.30 同时兼容 JDK 17 与 JDK 21。
+        -->
+        <lombok>1.18.30</lombok>
+        <!--
+            RocketMQ。
+            rocketmq-spring-boot-starter 2.3.0 内置 rocketmq-client 5.1.0，
+            与本次部署的 broker 5.3.2 走同一套 remoting 协议，无需降级 broker。
+        -->
+        <rocketmq-spring.version>2.3.0</rocketmq-spring.version>
+        <!--
+            Knife4j 4.5.0 = 最后一条支持 Spring Boot 2.x 的产品线。
+            它依赖 springdoc-openapi 1.7.0（javax 命名空间），与本工程的 Boot 2.7 对齐；
+            Boot 3 要用 jakarta 后缀那个坐标，两者不能混。
+        -->
+        <knife4j.version>4.5.0</knife4j.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <!--
+                SCA 的 BOM 只管理自家组件（nacos / sentinel / seata 等），
+                不管 Spring Cloud 自身的组件（gateway / loadbalancer / openfeign），
+                因此必须显式 import 官方 BOM，否则子模块会报
+                'dependencies.dependency.version' is missing
+            -->
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-spring-boot-starter</artifactId>
+                <version>${rocketmq-spring.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.github.xiaoymin</groupId>
+                <artifactId>knife4j-openapi3-spring-boot-starter</artifactId>
+                <version>${knife4j.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <dependencies>
+        <!-- 所有服务都需要的公共依赖 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>${lombok}</version>
+            <optional>true</optional>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!--
+                编译级别必须在插件里显式写死，只靠 <properties> 里的
+                maven.compiler.source/target 是不够的。
+
+                原因：很多机器（本机就是）的 Maven conf/settings.xml 里带一个
+                activeByDefault 的 jdk-1.8 profile，它会把这两个 property 覆盖成 1.8。
+                property 一旦被覆盖，项目里写 java.version=17 也不起作用 ——
+                实际产出的是 Java 8 字节码（class 版本 52），用不了 record / var /
+                instanceof 模式匹配，也和 JDK 17 的技术声明对不上。
+
+                plugin 的 <configuration> 优先级高于所有 profile 的 property，
+                用 release 还能同时约束语法级别和 API 级别（比分别写 source/target 更严格）。
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <release>17</release>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
