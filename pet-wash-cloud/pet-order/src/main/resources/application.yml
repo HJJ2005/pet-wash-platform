@@ -1,0 +1,151 @@
+server:
+  # 单体 pet-server 当前占用 8083，本服务先用 8084 避开冲突；
+  # 待单体下线后可改回 8083。
+  port: 8084
+  address: ${PET_WASH_SERVICE_BIND:127.0.0.1}
+
+spring:
+  application:
+    name: pet-order
+  profiles:
+    active: dev
+  # 本服务独立数据库 pet_order。
+  # 账号密码不写明文，用占位符引用 Nacos 配置里已有的 pet.datasource.*（成果）。
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: "jdbc:mysql://${pet.datasource.host}:${pet.datasource.port}/pet_order?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true"
+    username: ${pet.datasource.username}
+    password: ${pet.datasource.password}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  cloud:
+    sentinel:
+      transport:
+        # Dashboard 默认端口 8080，已被 pet-gateway 占用，这里改用 8858
+        dashboard: 127.0.0.1:8858
+        # 客户端与控制台通信的端口；多服务同时接入时 Sentinel 会自动往后找空闲端口
+        port: 8719
+      # 启动即初始化 Sentinel，不等第一次请求（否则控制台要等调用一次才看得到资源）
+      eager: true
+    nacos:
+      server-addr: 127.0.0.1:8848
+      discovery:
+        ip: ${PET_WASH_SERVICE_BIND:127.0.0.1}
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+        group: DEFAULT_GROUP
+      config:
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+        group: DEFAULT_GROUP
+        file-extension: yml
+  config:
+    import:
+      - optional:nacos:pet-common-dev.yml?refreshEnabled=true
+      - optional:nacos:pet-order-dev.yml?refreshEnabled=true
+
+# 日志里带上 traceId，同一次请求跨服务能串起来
+logging:
+  pattern:
+    console: "%d{HH:mm:ss.SSS} [%thread] [%X{traceId:--}] %-5level %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+# Seata 客户端。
+# Seata Server 用的是 file 模式（没注册到 Nacos），所以这里用 grouplist 直连 8091
+seata:
+  enabled: true
+  application-id: pet-order
+  tx-service-group: pet_wash_tx_group
+  service:
+    vgroup-mapping:
+      pet_wash_tx_group: default
+    grouplist:
+      default: 127.0.0.1:8091
+  registry:
+    type: file
+  config:
+    type: file
+
+# 演示开关。
+# 只有打开时，接口上的 fail=true 才会真的抛异常触发全局回滚。
+# 生产环境必须是 false，否则等于留了一个「任何人都能让所有下单失败」的后门。
+# 上线时更彻底的做法：把 fail 参数和这段配置一起删掉。
+pet:
+  order:
+    mock-fail-enabled: false
+    # /mq/send 测试接口开关。默认不加载这个 Controller，
+    # 避免任何人往 Topic 里灌任意消息。本地开发才打开。
+    mq-test-enabled: false
+
+# 远程调用超时（重要）。
+# Feign 默认 read timeout 是 60 秒 —— 下游一卡，下单线程就挂一分钟，
+# 期间连接池被占满，Sentinel 也救不了（熔断要等调用真正失败才触发）。
+# connect 2 秒：建连不通就快速失败；read 3 秒：业务处理超过 3 秒就认为异常。
+feign:
+  # 让 Feign 调用真正纳入 Sentinel 的资源统计与降级。
+  #
+  # 不开这个开关时：@FeignClient 上配的 fallbackFactory 完全不生效，
+  # 下游挂掉只会抛 FeignException，被最外层 @SentinelResource 的 fallback 一刀切兜住，
+  # 结果是「分不清是用户服务还是库存服务出的问题」，四个下游一个降级策略。
+  # 打开之后每个 Feign 接口是独立资源（接口全限定名#方法名），
+  # 才能按依赖分别配超时、熔断阈值和降级文案。
+  sentinel:
+    enabled: true
+  client:
+    config:
+      default:
+        connect-timeout: 2000
+        read-timeout: 3000
+
+# RocketMQ 生产者
+# producer.group 是「同一类生产者」的标识，用于事务消息回查和监控，
+# 不是消费者组，两者别混。
+rocketmq:
+  name-server: 127.0.0.1:9876
+  producer:
+    group: pet-wash-order-producer
+    send-message-timeout: 3000
+
+# XXL-JOB 执行器配置。
+# admin 是独立部署的调度中心（Docker 容器，宿主 8088），业务服务只作为执行器接入。
+# 执行器会自己起一个 Netty 服务（9999 端口）等 admin 派发任务，
+# 并每 30 秒向 admin 上报自己的地址（所以 admin 里地址留空也能自动发现）。
+xxl:
+  job:
+    admin:
+      addresses: http://127.0.0.1:8088/xxl-job-admin
+    accessToken: ${XXL_JOB_ACCESS_TOKEN:}
+    executor:
+      appname: pet-wash-order-executor
+      port: 9999
+      logpath: ./logs/xxl-job
+      logretentiondays: 7
+
+# ---------- 接口文档 ----------
+# Knife4j 4.5.0 + springdoc-openapi 1.7.0，直连服务访问：http://127.0.0.1:8084/doc.html
+# 文档不做网关聚合：网关是 WebFlux，混入 WebMVC 版 springdoc 会启动失败，
+# 且各服务独立文档更便于按服务排查。
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
+  show-actuator: false
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+    enable-footer: false
+    enable-swagger-models: true
