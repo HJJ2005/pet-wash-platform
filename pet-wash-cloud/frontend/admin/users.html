@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用户管理 · 毛孩洗护管理后台</title>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-page="users">
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="t"><span class="dot">洗</span> 毛孩洗护</div>
+      <div class="s">管理后台</div>
+    </div>
+    <nav>
+      <a href="index.html" data-nav="overview">概览</a>
+      <a href="users.html" data-nav="users">用户管理</a>
+      <a href="services.html" data-nav="services">服务项目管理</a>
+      <a href="orders.html" data-nav="orders">订单管理</a>
+      <a href="coupons.html" data-nav="coupons">优惠券</a>
+      <div class="grp">其他</div>
+      <a href="../index.html">返回用户端</a>
+      <a href="../console.html">接口调试台</a>
+    </nav>
+    <div class="foot">
+      <div class="who" id="whoami">未登录</div>
+      <a href="#" id="btnLogout">退出登录</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <h1>用户管理</h1>
+        <div class="crumb">支持关键字搜索、新增、修改、删除；密码由服务端 BCrypt 加密</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="card">
+        <h2>用户列表 <span class="tag">GET /api/user/list</span></h2>
+        <div class="toolbar">
+          <input type="text" id="u-keyword" placeholder="按用户名 / 姓名 / 手机号搜索">
+          <button class="btn" id="btn-u-search">查询</button>
+          <button class="btn primary" id="btn-u-new">新增用户</button>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>用户名</th><th>姓名</th><th>手机号</th><th>头像</th><th style="width:130px">操作</th></tr>
+            </thead>
+            <tbody id="u-tbody">
+              <tr><td colspan="6" class="empty-row">加载中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pager" id="u-pager"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/admin.js"></script>
+</body>
+</html>

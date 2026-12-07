@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>洗护预约 · 毛孩洗护</title>
+<link rel="icon" href="assets/paw.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="home" class="c-storefront">
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><span class="mark"><img src="assets/paw.svg" width="21" height="21" alt=""></span>毛孩洗护</a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="index.html" data-nav="home" aria-current="page">洗护预约</a>
+      <a href="services.html" data-nav="services">服务项目</a>
+      <a href="features.html" data-nav="features">为什么选我们</a>
+      <a href="coupon.html" data-nav="coupon">优惠活动</a>
+      <a href="orders.html" data-nav="orders">我的订单</a>
+      <a href="/assistant">洗护助手</a>
+      <a href="account.html" data-nav="account">个人中心</a>
+    </nav>
+    <div id="authArea"></div>
+  </div>
+</header>
+
+<main class="booking-home">
+  <div class="booking-intro">
+    <div class="wrap booking-intro-inner">
+      <div>
+        <h1>宠物洗护预约</h1>
+        <p>到店洗护 · 上门服务</p>
+      </div>
+      <a href="orders.html" class="btn btn-ghost">查看我的预约</a>
+    </div>
+  </div>
+
+  <section class="wrap booking-catalog" aria-labelledby="catalogHeading">
+    <div class="catalog-heading">
+      <div>
+        <h2 id="catalogHeading">洗护服务</h2>
+        <p id="homeSvcTip" role="status">正在加载服务…</p>
+      </div>
+      <a href="services.html" class="catalog-link">全部项目 <span aria-hidden="true">&#8594;</span></a>
+    </div>
+    <div class="services" id="homeSvcGrid" aria-busy="true">
+      <div class="skeleton"></div><div class="skeleton"></div>
+      <div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="booking-footer">
+  <div class="wrap">
+    <span>毛孩洗护</span>
+    <a href="admin/index.html">门店工作台 <span aria-hidden="true">&#8599;</span></a>
+  </div>
+</footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

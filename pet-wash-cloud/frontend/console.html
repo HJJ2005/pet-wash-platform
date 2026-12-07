@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宠物洗护 · 微服务管理台</title>
+<style>
+  :root {
+    --bg: #f5f6f8;
+    --panel: #ffffff;
+    --line: #e5e8ee;
+    --text: #1f2430;
+    --muted: #78818f;
+    --brand: #2f6fed;
+    --brand-weak: #eaf1ff;
+    --ok: #12915b;
+    --ok-weak: #e6f6ee;
+    --warn: #b26b00;
+    --warn-weak: #fff4e0;
+    --err: #c62828;
+    --err-weak: #fdecec;
+    --radius: 10px;
+    --side: 196px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.6 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  }
+  button {
+    padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px;
+    background: #fff; color: var(--text); font-size: 13px; cursor: pointer;
+    transition: .15s; font-family: inherit;
+  }
+  button:hover:not(:disabled) { border-color: #c7cfdd; background: #f7f9fc; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  button.primary:hover:not(:disabled) { background: #285fd0; }
+  button.ghost { background: transparent; color: var(--muted); border-color: transparent; }
+  button.ghost:hover:not(:disabled) { background: #f1f3f8; }
+  input[type=text], input[type=number], input[type=password], select {
+    padding: 6px 9px; border: 1px solid var(--line); border-radius: 6px;
+    font: 13px/1.4 ui-monospace, Consolas, monospace; color: var(--text);
+    background: #fbfcfe; outline: none; min-width: 0;
+  }
+  input:focus, select:focus { border-color: var(--brand); background: #fff; }
+  input:disabled { background: #f1f3f6; color: var(--muted); cursor: not-allowed; }
+  input[type=checkbox] { accent-color: var(--brand); }
+
+  /* ---------- 布局 ---------- */
+  .app { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: var(--side); flex: 0 0 var(--side);
+    background: #fff; border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+  }
+  .logo {
+    padding: 16px 16px 14px; border-bottom: 1px solid #f0f2f6;
+    font-weight: 700; font-size: 14px; letter-spacing: .3px;
+  }
+  .logo small { display: block; font-weight: 400; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  nav { padding: 8px; display: flex; flex-direction: column; gap: 2px; flex: 1; overflow: auto; }
+  .nav-item {
+    text-align: left; border: none; background: none; padding: 8px 11px;
+    border-radius: 7px; color: #4a5261; font-size: 13.5px;
+  }
+  .nav-item:hover:not(.active) { background: #f5f7fb; border-color: transparent; }
+  .nav-item.active { background: var(--brand-weak); color: var(--brand); font-weight: 600; }
+  .side-foot { padding: 12px 14px; border-top: 1px solid #f0f2f6; font-size: 11.5px; color: var(--muted); }
+
+  .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  header.top {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    padding: 12px 22px; background: #fff; border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 20;
+  }
+  header.top h2 { font-size: 15px; margin: 0; font-weight: 600; }
+  .top-right { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+  .pill { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill-warn { background: var(--warn-weak); color: var(--warn); }
+  .pill-ok { background: var(--ok-weak); color: var(--ok); }
+
+  .content { padding: 18px 22px 40px; max-width: 1500px; width: 100%; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ---------- 卡片 / 表格 ---------- */
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px;
+  }
+  .card h3 { font-size: 13px; margin: 0 0 12px; font-weight: 600; }
+  .card h3 .tag {
+    font: 11px/1 ui-monospace, Consolas, monospace; color: var(--muted);
+    background: #f2f4f8; padding: 3px 6px; border-radius: 4px; font-weight: 500; margin-left: 6px;
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .stat {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .stat .k { font-size: 12px; color: var(--muted); }
+  .stat .v { font-size: 26px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat .u { font-size: 12px; color: var(--muted); font-weight: 400; margin-left: 3px; }
+
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .toolbar input[type=text] { flex: 1; min-width: 150px; }
+  .tablewrap { overflow: auto; max-height: 460px; border: 1px solid #eef1f6; border-radius: 7px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #eef1f6; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; background: #fafbfd; position: sticky; top: 0; z-index: 1; }
+  tbody tr:hover { background: #f8fafe; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.num, .mono { font-family: ui-monospace, Consolas, monospace; }
+  .empty-row { text-align: center; color: var(--muted); padding: 26px 8px; }
+  .badge { padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .badge-on { background: var(--ok-weak); color: var(--ok); }
+  .badge-off { background: #eef0f4; color: #6b7482; }
+  .badge-warn { background: var(--warn-weak); color: var(--warn); }
+  .badge-err { background: var(--err-weak); color: var(--err); }
+  .linkbtn { border: none; background: none; color: var(--brand); padding: 2px 6px; font-size: 12.5px; }
+  .linkbtn:hover { text-decoration: underline; background: none; border-color: transparent; }
+  .linkbtn.danger { color: var(--err); }
+  .pager { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .pager button { padding: 4px 10px; font-size: 12.5px; }
+
+  .form-panel {
+    margin-top: 12px; padding: 14px 16px; border: 1px dashed #d5dce8;
+    border-radius: 8px; background: #fbfcfe; display: none;
+  }
+  .form-panel.show { display: block; }
+  .form-row { display: flex; gap: 10px; align-items: center; margin-bottom: 9px; flex-wrap: wrap; }
+  .form-row label { color: var(--muted); font-size: 12px; width: 68px; flex: 0 0 68px; }
+  .form-row input, .form-row select { flex: 1; }
+  .form-actions { display: flex; gap: 8px; margin-top: 6px; padding-left: 78px; }
+
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .msg { margin-top: 10px; padding: 8px 10px; border-radius: 6px; font: 12px/1.5 ui-monospace, Consolas, monospace; display: none; white-space: pre-wrap; word-break: break-all; }
+  .msg.show { display: block; }
+  .msg.ok { background: var(--ok-weak); color: #0d6b43; }
+  .msg.err { background: var(--err-weak); color: var(--err); }
+
+  /* ---------- 登录遮罩 ---------- */
+  .mask {
+    position: fixed; inset: 0; background: rgba(31, 36, 48, .45);
+    display: flex; align-items: center; justify-content: center; z-index: 100;
+    backdrop-filter: blur(2px);
+  }
+  .mask.hide { display: none; }
+  .login-card {
+    width: 360px; background: #fff; border-radius: 14px; padding: 26px 26px 22px;
+    box-shadow: 0 18px 50px rgba(20, 30, 50, .22);
+  }
+  .login-card h1 { font-size: 17px; margin: 0 0 4px; }
+  .login-card .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 18px; }
+  .login-card .form-row label { width: 52px; flex: 0 0 52px; }
+  .login-card button { width: 100%; margin-top: 8px; padding: 9px; }
+  .login-card .hint { margin-top: 14px; text-align: center; }
+  .login-err { color: var(--err); font-size: 12.5px; min-height: 18px; margin-top: 8px; }
+
+  /* ---------- 日志抽屉 ---------- */
+  .logdrawer {
+    position: fixed; top: 0; right: 0; height: 100vh; width: 440px;
+    background: #fff; border-left: 1px solid var(--line);
+    box-shadow: -8px 0 28px rgba(20, 30, 50, .08);
+    transform: translateX(100%); transition: transform .22s ease;
+    display: flex; flex-direction: column; z-index: 60;
+  }
+  .logdrawer.open { transform: translateX(0); }
+  .logdrawer .head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 14px; border-bottom: 1px solid var(--line);
+  }
+  .logdrawer .head h4 { margin: 0; font-size: 13px; }
+  .log { overflow: auto; padding: 8px; flex: 1; }
+  .entry { border: 1px solid var(--line); border-radius: 7px; margin-bottom: 7px; overflow: hidden; }
+  .entry-top { display: flex; align-items: center; gap: 8px; padding: 6px 9px; font: 12px/1.5 ui-monospace, Consolas, monospace; background: #fafbfd; }
+  .status { font-weight: 700; padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+  .s2 { background: var(--ok-weak); color: var(--ok); }
+  .s4 { background: var(--warn-weak); color: var(--warn); }
+  .s5 { background: var(--err-weak); color: var(--err); }
+  .se { background: #eee; color: #666; }
+  .entry .path { color: #445; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .entry .ms { color: var(--muted); }
+  .entry pre {
+    margin: 0; padding: 8px 9px; max-height: 180px; overflow: auto;
+    font: 11.5px/1.55 ui-monospace, Consolas, monospace; color: #2b3444;
+    background: #fff; white-space: pre-wrap; word-break: break-all; border-top: 1px solid #f0f2f6;
+  }
+  .empty { color: var(--muted); font-size: 12.5px; text-align: center; padding: 26px 10px; }
+
+  /* ---------- 详情弹层 ---------- */
+  .modal { position: fixed; inset: 0; background: rgba(31,36,48,.4); display: none; align-items: center; justify-content: center; z-index: 80; }
+  .modal.show { display: flex; }
+  .modal .box { width: 560px; max-width: calc(100vw - 40px); background: #fff; border-radius: 12px; padding: 18px 20px; max-height: 80vh; overflow: auto; }
+  .modal .box h4 { margin: 0 0 12px; font-size: 14px; }
+  .modal pre { margin: 0; font: 12px/1.6 ui-monospace, Consolas, monospace; background: #fafbfd; padding: 12px; border-radius: 8px; overflow: auto; }
+
+  @media (max-width: 900px) {
+    .sidebar { position: fixed; left: 0; z-index: 50; transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .content { padding: 14px; }
+    .logdrawer { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="logo">宠物洗护<small>微服务管理台</small></div>
+    <nav>
+      <button class="nav-item active" data-page="overview">概览</button>
+      <button class="nav-item" data-page="users">用户管理</button>
+      <button class="nav-item" data-page="catalog">服务项目</button>
+      <button class="nav-item" data-page="inventory">库存</button>
+      <button class="nav-item" data-page="orders">订单</button>
+      <button class="nav-item" data-page="seckill">秒杀</button>
+      <button class="nav-item" data-page="status">服务状态</button>
+    </nav>
+    <div class="side-foot">
+      <div id="sideUser">未登录</div>
+      <button class="linkbtn" id="btn-logout" style="padding-left:0">退出登录</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="top">
+      <h2 id="pageTitle">概览</h2>
+      <div class="top-right">
+        <span id="connState" class="pill pill-warn">未登录</span>
+        <button id="btn-log">请求日志</button>
+      </div>
+    </header>
+
+    <section class="content">
+
+      <!-- ================= 概览 ================= -->
+      <div class="page active" id="page-overview">
+        <div class="stats">
+          <div class="stat"><div class="k">用户总数</div><div class="v" id="stat-users">—</div></div>
+          <div class="stat"><div class="k">服务项目</div><div class="v" id="stat-dishes">—</div></div>
+          <div class="stat"><div class="k">订单总数</div><div class="v" id="stat-orders">—</div></div>
+          <div class="stat"><div class="k">待付款订单</div><div class="v" id="stat-pending">—</div></div>
+        </div>
+
+        <div class="card">
+          <h3>最近订单 <span class="tag">/api/order/list</span></h3>
+          <div class="tablewrap" style="max-height:300px">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>订单号</th><th>用户</th><th>金额</th><th>状态</th><th>下单时间</th></tr>
+              </thead>
+              <tbody id="ov-orders">
+                <tr><td colspan="6" class="empty-row">加载中…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="hint" id="ov-order-hint"></div>
+        </div>
+
+        <div class="card">
+          <h3>快捷入口</h3>
+          <div class="toolbar" style="margin:0">
+            <button data-jump="users">用户管理</button>
+            <button data-jump="catalog">服务项目</button>
+            <button data-jump="inventory">库存</button>
+            <button data-jump="orders">下单 / 订单</button>
+            <button data-jump="seckill">秒杀</button>
+            <button data-jump="status">服务状态</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 用户 ================= -->
+      <div class="page" id="page-users">
+        <div class="card">
+          <h3>用户列表 <span class="tag">GET /api/user/list</span></h3>
+          <div class="toolbar">
+            <input type="text" id="u-keyword" placeholder="按用户名 / 姓名 / 手机号搜索">
+            <select id="u-size">
+              <option value="8">每页 8 条</option>
+              <option value="15">每页 15 条</option>
+              <option value="30">每页 30 条</option>
+            </select>
+            <button id="btn-u-search">查询</button>
+            <button class="primary" id="btn-u-new">新增用户</button>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>用户名</th><th>姓名</th><th>手机号</th><th>头像</th><th style="width:120px">操作</th></tr>
+              </thead>
+              <tbody id="u-tbody">
+                <tr><td colspan="6" class="empty-row">点「查询」加载</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span id="u-total">共 0 条</span>
+            <button id="btn-u-prev">上一页</button>
+            <span id="u-page">1 / 1</span>
+            <button id="btn-u-next">下一页</button>
+          </div>
+
+          <div class="form-panel" id="u-form">
+            <div class="form-row"><label>用户名</label><input type="text" id="u-username" placeholder="3~20 位字母、数字或下划线"></div>
+            <div class="form-row"><label>密码</label><input type="password" id="u-password" placeholder="新增必填；修改时留空表示不改"></div>
+            <div class="form-row"><label>姓名</label><input type="text" id="u-name" placeholder="如：宠物主人4"></div>
+            <div class="form-row"><label>手机号</label><input type="text" id="u-phone" placeholder="11 位、1 开头"></div>
+            <div class="form-row">
+              <label>性别</label>
+              <select id="u-sex">
+                <option value="">未设置</option>
+                <option value="1">男</option>
+                <option value="0">女</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button class="primary" id="btn-u-save">保存</button>
+              <button id="btn-u-cancel">取消</button>
+            </div>
+          </div>
+          <div class="msg" id="u-msg"></div>
+        </div>
+      </div>
+
+      <!-- ================= 服务项目 ================= -->
+      <div class="page" id="page-catalog">
+        <div class="card">
+          <h3>服务项目 <span class="tag">/api/catalog</span></h3>
+          <div class="toolbar">
+            <input type="text" id="d-keyword" placeholder="按项目名称搜索">
+            <select id="d-size">
+              <option value="8">每页 8 条</option>
+              <option value="15">每页 15 条</option>
+              <option value="30">每页 30 条</option>
+            </select>
+            <button id="btn-d-search">查询</button>
+            <button class="primary" id="btn-d-new">新增项目</button>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>名称</th><th>价格（元）</th><th>时长（分钟）</th><th>状态</th><th style="width:120px">操作</th></tr>
+              </thead>
+              <tbody id="d-tbody">
+                <tr><td colspan="6" class="empty-row">点「查询」加载</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span id="d-total">共 0 条</span>
+            <button id="btn-d-prev">上一页</button>
+            <span id="d-page">1 / 1</span>
+            <button id="btn-d-next">下一页</button>
+          </div>
+
+          <div class="form-panel" id="d-form">
+            <div class="form-row"><label>名称</label><input type="text" id="d-name" placeholder="如：宠物药浴"></div>
+            <div class="form-row"><label>价格</label><input type="number" id="d-price" step="0.01" placeholder="如：158.00"></div>
+            <div class="form-row"><label>时长</label><input type="number" id="d-duration" placeholder="分钟，1~1440"></div>
+            <div class="form-row">
+              <label>状态</label>
+              <select id="d-status">
+                <option value="ON_SALE">上架 ON_SALE</option>
+                <option value="OFF_SHELF">下架 OFF_SHELF</option>
+              </select>
+            </div>
+            <div class="form-actions">
+              <button class="primary" id="btn-d-save">保存</button>
+              <button id="btn-d-cancel">取消</button>
+            </div>
+          </div>
+          <div class="msg" id="d-msg"></div>
+        </div>
+      </div>
+
+      <!-- ================= 库存 ================= -->
+      <div class="page" id="page-inventory">
+        <div class="card">
+          <h3>库存总览 <span class="tag">/api/inventory/query</span></h3>
+          <div class="toolbar">
+            <button id="btn-inv-refresh">刷新库存</button>
+            <span class="hint">按服务项目逐个查询，分桶库存已经汇总</span>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr><th>项目 ID</th><th>项目名称</th><th>剩余库存</th><th style="width:160px">操作</th></tr>
+              </thead>
+              <tbody id="inv-tbody">
+                <tr><td colspan="4" class="empty-row">点「刷新库存」加载</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="msg" id="inv-msg"></div>
+        </div>
+
+        <div class="card">
+          <h3>按 ID 操作 <span class="tag">deduct / restore</span></h3>
+          <div class="form-row">
+            <label>项目 ID</label>
+            <input type="number" id="inv-dish" value="1">
+          </div>
+          <div class="form-row">
+            <label>数量</label>
+            <input type="number" id="inv-count" value="1">
+          </div>
+          <div class="form-actions">
+            <button id="btn-inv-query">查库存</button>
+            <button class="primary" id="btn-inv-deduct">扣减</button>
+            <button id="btn-inv-restore">恢复</button>
+          </div>
+          <div class="msg" id="inv2-msg"></div>
+        </div>
+      </div>
+
+      <!-- ================= 订单 ================= -->
+      <div class="page" id="page-orders">
+        <div class="grid-2">
+          <div class="card">
+            <h3>创建订单 <span class="tag">POST /api/order/create</span></h3>
+            <div class="form-row"><label>用户 ID</label><input type="number" id="o-user" value="1"></div>
+            <div class="form-row"><label>项目 ID</label><input type="number" id="o-dish" value="1"></div>
+            <div class="form-row"><label>数量</label><input type="number" id="o-count" value="1"></div>
+            <div class="form-row">
+              <label>请求号</label>
+              <input type="text" id="o-reqid">
+              <button class="ghost" id="btn-o-newreq">换一个</button>
+            </div>
+            <div class="form-row">
+              <label>模拟失败</label>
+              <input type="checkbox" id="o-fail" style="flex:0 0 auto">
+              <span class="hint" style="flex:1">勾选后走 fail=true，验证全局事务回滚</span>
+            </div>
+            <div class="form-actions">
+              <button class="primary" id="btn-o-create">提交订单</button>
+              <button id="btn-o-twice">连点两次（测幂等）</button>
+            </div>
+            <div class="msg" id="o-msg"></div>
+          </div>
+
+          <div class="card">
+            <h3>下单链路说明</h3>
+            <div class="hint" style="line-height:1.9">
+              一次下单会依次经过：<br>
+              1. <b>Seata 全局事务</b>开启<br>
+              2. Feign 调 <b>pet-user</b> 查用户（查不到直接终止）<br>
+              3. Feign 调 <b>pet-inventory</b> 扣库存（失败抛异常回滚）<br>
+              4. 本地写 <b>orders + order_detail</b>（唯一索引防重复）<br>
+              5. 事务<b>提交后</b>才发 MQ（回滚则不发）<br>
+              6. 同时发一条<b>延迟消息</b>，到期检查是否关单<br><br>
+              返回里会带 user 和 inventory 两个对象，可以直接看出跨服务调用是否成功。
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>订单列表 <span class="tag">GET /api/order/list</span></h3>
+          <div class="toolbar">
+            <input type="text" id="o-f-user" placeholder="按用户 ID 过滤，留空为全部">
+            <select id="o-f-status">
+              <option value="">全部状态</option>
+              <option value="1">1 待付款</option>
+              <option value="2">2 已付款</option>
+              <option value="3">3 已接单</option>
+              <option value="4">4 派送中</option>
+              <option value="5">5 已完成</option>
+              <option value="6">6 已取消</option>
+            </select>
+            <button id="btn-o-search">查询</button>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr><th>ID</th><th>订单号</th><th>用户</th><th>金额</th><th>状态</th><th>下单时间</th><th style="width:90px">操作</th></tr>
+              </thead>
+              <tbody id="o-tbody">
+                <tr><td colspan="7" class="empty-row">点「查询」加载</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span id="o-total">共 0 条</span>
+            <button id="btn-o-prev">上一页</button>
+            <span id="o-page">1 / 1</span>
+            <button id="btn-o-next">下一页</button>
+          </div>
+          <div class="msg" id="o-list-msg"></div>
+        </div>
+      </div>
+
+      <!-- ================= 秒杀 ================= -->
+      <div class="page" id="page-seckill">
+        <div class="grid-2">
+          <div class="card">
+            <h3>操作 <span class="tag">/api/seckill</span></h3>
+            <div class="form-row"><label>券 ID</label><input type="number" id="s-coupon" value="1"></div>
+            <div class="form-row"><label>用户 ID</label><input type="number" id="s-user" value="1"></div>
+            <div class="form-actions">
+              <button id="btn-s-stock">查库存</button>
+              <button class="primary" id="btn-s-grab">抢券</button>
+              <button id="btn-s-mine">我的券</button>
+            </div>
+            <div class="form-actions" style="margin-top:10px">
+              <button id="btn-s-reset">重置并预热</button>
+            </div>
+            <div class="hint" style="margin-top:10px">券售罄时先点「重置并预热」，否则抢券返回 503</div>
+            <div class="msg" id="s-msg"></div>
+          </div>
+
+          <div class="card">
+            <h3>秒杀是怎么扛住并发的</h3>
+            <div class="hint" style="line-height:1.9">
+              1. <b>Lua 脚本</b>一次完成：活动校验 → 库存判断 → 一人一单 → 扣减<br>
+              &nbsp;&nbsp;Redis 单线程执行脚本，判断和扣减之间插不进别的请求，所以不需要分布式锁<br>
+              2. 扣减成功才发 <b>MQ</b>，异步落库发券<br>
+              3. 数据库唯一索引 <b>uk_user_coupon</b> 兜底，防 Redis 丢数据后重复发券<br>
+              4. 用户级<b>频控</b>挡住脚本刷和连点
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= 服务状态 ================= -->
+      <div class="page" id="page-status">
+        <div class="card">
+          <h3>服务探活 <span class="tag">GET /health/{port}</span></h3>
+          <div class="toolbar">
+            <button class="primary" id="btn-st-refresh">重新探测</button>
+            <span class="hint">探活直连各服务端口，不走网关（网关 StripPrefix 后 /health 匹配不到）</span>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr><th>服务</th><th>端口</th><th>状态</th><th>耗时</th><th>响应</th></tr>
+              </thead>
+              <tbody id="st-tbody">
+                <tr><td colspan="5" class="empty-row">点「重新探测」</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>中间件与管理台</h3>
+          <div class="hint" style="line-height:2">
+            Nacos 控制台：<a href="http://127.0.0.1:8848/nacos/" target="_blank">http://127.0.0.1:8848/nacos/</a><br>
+            Seata 控制台：<a href="http://127.0.0.1:7091" target="_blank">http://127.0.0.1:7091</a><br>
+            XXL-JOB：<a href="http://127.0.0.1:8088/xxl-job-admin" target="_blank">http://127.0.0.1:8088/xxl-job-admin</a>（admin/123456）<br>
+            MySQL 3306 / Redis 6379 / RocketMQ 9876（RocketMQ 依赖 Docker Desktop）
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </div>
+</div>
+
+<!-- 登录取 -->
+<div class="mask hide" id="loginMask">
+  <div class="login-card">
+    <h1>宠物洗护 · 微服务管理台</h1>
+    <div class="sub">请先登录，登录后所有接口会自动带上 token</div>
+    <div class="form-row"><label>账号</label><input type="text" id="lg-username" value="user_1"></div>
+    <div class="form-row"><label>密码</label><input type="password" id="lg-password" value="123456"></div>
+    <div class="login-err" id="lg-err"></div>
+    <button class="primary" id="btn-do-login">登 录</button>
+    <div class="hint">测试账号 user_1 / user_2 / user_3，密码都是 123456</div>
+  </div>
+</div>
+
+<!-- 日志抽屉 -->
+<aside class="logdrawer" id="logdrawer">
+  <div class="head">
+    <h4>请求日志</h4>
+    <div>
+      <button class="ghost" id="btn-clear-log">清空</button>
+      <button class="ghost" id="btn-close-log">关闭</button>
+    </div>
+  </div>
+  <div class="log" id="log">
+    <div class="empty" id="log-empty">还没有请求</div>
+  </div>
+</aside>
+
+<!-- 详情弹层 -->
+<div class="modal" id="modal">
+  <div class="box">
+    <h4 id="modal-title">详情</h4>
+    <pre id="modal-body"></pre>
+    <div style="margin-top:12px;text-align:right"><button id="btn-modal-close">关闭</button></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TOKEN_KEY = 'pw_token';
+  var USER_KEY = 'pw_user';
+  var state = { token: localStorage.getItem(TOKEN_KEY) || '', user: localStorage.getItem(USER_KEY) || '' };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(v) {
+    if (v === null || v === undefined || v === '') return '—';
+    return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  var STATUS_TEXT = { 1: '待付款', 2: '已付款', 3: '已接单', 4: '派送中', 5: '已完成', 6: '已取消' };
+  function statusBadge(s) {
+    var cls = (s === 1) ? 'badge-warn' : (s === 6 ? 'badge-err' : 'badge-on');
+    return '<span class="badge ' + cls + '">' + esc(s) + ' ' + (STATUS_TEXT[s] || '未知') + '</span>';
+  }
+
+  // ================= 登录态 =================
+  function renderAuth() {
+    var logged = !!state.token;
+    $('connState').className = 'pill ' + (logged ? 'pill-ok' : 'pill-warn');
+    $('connState').textContent = logged ? '已登录' : '未登录';
+    $('sideUser').textContent = logged ? ('当前用户：' + state.user) : '未登录';
+    $('loginMask').classList.toggle('hide', logged);
+  }
+
+  function saveAuth(token, name) {
+    state.token = token || '';
+    state.user = name || '';
+    if (token) {
+      localStorage.setItem(TOKEN_KEY, token);
+      localStorage.setItem(USER_KEY, name || '');
+    } else {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(USER_KEY);
+    }
+    renderAuth();
+  }
+
+  // ================= 请求 =================
+  function send(method, path, label, body, quiet) {
+    var t0 = performance.now();
+    var headers = {};
+    if (state.token) headers['token'] = state.token;
+    var opts = { method: method, headers: headers };
+    if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(body);
+    }
+
+    return fetch(path, opts).then(function (res) {
+      return res.text().then(function (text) {
+        var data;
+        try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+        if (!quiet) addLog(method, path, res.status, Math.round(performance.now() - t0), data, label);
+        return { status: res.status, ok: res.ok, data: data };
+      });
+    }).catch(function (err) {
+      if (!quiet) addLog(method, path, 0, Math.round(performance.now() - t0), String(err), label);
+      return { status: 0, ok: false, data: null, error: String(err) };
+    });
+  }
+
+  // ================= 日志 =================
+  function addLog(method, path, status, ms, data, label) {
+    var empty = $('log-empty');
+    if (empty) empty.remove();
+    var cls = status === 0 ? 'se' : (status >= 500 ? 's5' : (status >= 400 ? 's4' : 's2'));
+
+    var entry = document.createElement('div');
+    entry.className = 'entry';
+    var top = document.createElement('div');
+    top.className = 'entry-top';
+    top.innerHTML = '<span class="status ' + cls + '">' + (status === 0 ? 'ERR' : status) + '</span>' +
+                    '<span class="path"></span><span class="ms">' + ms + 'ms</span>';
+    top.querySelector('.path').textContent = (label ? label + ' · ' : '') + method + ' ' + path;
+
+    var pre = document.createElement('pre');
+    var pretty;
+    try { pretty = typeof data === 'string' ? data : JSON.stringify(data, null, 2); }
+    catch (e) { pretty = String(data); }
+    pre.textContent = (pretty === undefined || pretty === null || pretty === '') ? '（空响应体）' : pretty;
+
+    entry.appendChild(top);
+    entry.appendChild(pre);
+    var log = $('log');
+    log.insertBefore(entry, log.firstChild);
+    while (log.children.length > 80) log.removeChild(log.lastChild);
+  }
+
+  // ================= 通用提示 =================
+  function msg(id, text, ok) {
+    var el = $(id);
+    el.textContent = text;
+    el.className = 'msg show ' + (ok ? 'ok' : 'err');
+  }
+  function failMsg(id, status, data) {
+    var m = (data && (data.message || data.error || data.msg)) || ('HTTP ' + status);
+    msg(id, '失败（' + status + '）：' + m, false);
+  }
+
+  function newRequestId() { return 't' + Date.now(); }
+  function enc(v) { return encodeURIComponent(String(v).trim()); }
+
+  // ================= 导航 =================
+  var TITLES = { overview: '概览', users: '用户管理', catalog: '服务项目', inventory: '库存', orders: '订单', seckill: '秒杀', status: '服务状态' };
+
+  function go(page) {
+    if (!TITLES[page]) page = 'overview';
+    Array.prototype.forEach.call(document.querySelectorAll('.nav-item'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-page') === page);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.page'), function (p) {
+      p.classList.toggle('active', p.id === 'page-' + page);
+    });
+    $('pageTitle').textContent = TITLES[page];
+
+    if (page === 'overview') loadOverview();
+    else if (page === 'users') uLoad(1);
+    else if (page === 'catalog') dLoad(1);
+    else if (page === 'inventory') invLoad();
+    else if (page === 'orders') oLoad(1);
+    else if (page === 'status') probeAll();
+  }
+
+  // ================= 概览 =================
+  function loadOverview() {
+    send('GET', '/api/user/list?page=1&size=1', '概览·用户数', undefined, true).then(function (r) {
+      $('stat-users').textContent = (r.status === 200 && r.data) ? r.data.total : '—';
+    });
+    send('GET', '/api/catalog/list?page=1&size=1', '概览·项目数', undefined, true).then(function (r) {
+      $('stat-dishes').textContent = (r.status === 200 && r.data) ? r.data.total : '—';
+    });
+    send('GET', '/api/order/list?page=1&size=1', '概览·订单数', undefined, true).then(function (r) {
+      $('stat-orders').textContent = (r.status === 200 && r.data) ? r.data.total : '—';
+    });
+    send('GET', '/api/order/list?page=1&size=1&status=1', '概览·待付款', undefined, true).then(function (r) {
+      $('stat-pending').textContent = (r.status === 200 && r.data) ? r.data.total : '—';
+    });
+
+    var tb = $('ov-orders');
+    send('GET', '/api/order/list?page=1&size=5', '概览·最近订单', undefined, true).then(function (r) {
+      if (r.status !== 200 || !r.data) {
+        tb.innerHTML = '<tr><td colspan="6" class="empty-row">订单服务不可用</td></tr>';
+        $('ov-order-hint').textContent = '连不上 pet-order（8084）。下单/查询订单需要先启动 RocketMQ（Docker Desktop）再启动 order 服务。';
+        return;
+      }
+      var rows = r.data.records || [];
+      $('ov-order-hint').textContent = '';
+      if (!rows.length) { tb.innerHTML = '<tr><td colspan="6" class="empty-row">暂无订单</td></tr>'; return; }
+      tb.innerHTML = rows.map(function (o) {
+        return '<tr><td class="num">' + esc(o.id) + '</td><td class="mono">' + esc(o.number) + '</td>' +
+          '<td class="num">' + esc(o.userId) + '</td><td class="num">' + esc(o.amount) + '</td>' +
+          '<td>' + statusBadge(o.status) + '</td><td class="mono">' + esc(o.orderTime) + '</td></tr>';
+      }).join('');
+    });
+  }
+
+  // ================= 用户 =================
+  var uState = { page: 1, size: 8, total: 0, editing: null };
+
+  function uPager() {
+    var pages = Math.max(1, Math.ceil(uState.total / uState.size));
+    $('u-page').textContent = uState.page + ' / ' + pages;
+    $('u-total').textContent = '共 ' + uState.total + ' 条';
+    $('btn-u-prev').disabled = uState.page <= 1;
+    $('btn-u-next').disabled = uState.page >= pages;
+  }
+
+  function uLoad(page) {
+    if (page) uState.page = page;
+    uState.size = Number($('u-size').value) || 8;
+    var kw = $('u-keyword').value.trim();
+    var path = '/api/user/list?page=' + uState.page + '&size=' + uState.size + (kw ? '&keyword=' + enc(kw) : '');
+
+    send('GET', path, '用户列表').then(function (r) {
+      var tb = $('u-tbody');
+      if (r.status !== 200) { tb.innerHTML = '<tr><td colspan="6" class="empty-row">加载失败</td></tr>'; failMsg('u-msg', r.status, r.data); return; }
+      uState.total = r.data.total || 0;
+      var rows = r.data.records || [];
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="6" class="empty-row">没有匹配的用户</td></tr>';
+      } else {
+        tb.innerHTML = rows.map(function (u) {
+          return '<tr><td class="num">' + esc(u.id) + '</td><td>' + esc(u.username) + '</td>' +
+            '<td>' + esc(u.name) + '</td><td class="num">' + esc(u.phone) + '</td>' +
+            '<td class="muted" style="max-width:220px;overflow:hidden;text-overflow:ellipsis">' + esc(u.avatar) + '</td>' +
+            '<td><button class="linkbtn" data-act="edit" data-id="' + esc(u.id) + '">编辑</button>' +
+            '<button class="linkbtn danger" data-act="del" data-id="' + esc(u.id) + '" data-name="' + esc(u.username) + '">删除</button></td></tr>';
+        }).join('');
+      }
+      uPager();
+      $('u-msg').className = 'msg';
+    });
+  }
+
+  function uShowForm(id, data) {
+    uState.editing = id;
+    $('u-username').value = id ? (data.username || '') : '';
+    $('u-username').disabled = !!id;
+    $('u-password').value = '';
+    $('u-name').value = id ? (data.name || '') : '';
+    $('u-phone').value = id ? (data.phone || '') : '';
+    $('u-sex').value = '';
+    $('u-form').classList.add('show');
+    $('u-name').focus();
+  }
+  function uHideForm() { uState.editing = null; $('u-form').classList.remove('show'); }
+
+  function uSave() {
+    var body = { name: $('u-name').value.trim(), phone: $('u-phone').value.trim(), sex: $('u-sex').value, password: $('u-password').value };
+    if (!body.name) { msg('u-msg', '姓名不能为空', false); return; }
+    if (!body.phone) delete body.phone;
+    if (!body.sex) delete body.sex;
+    if (!body.password) delete body.password;
+
+    var method, path;
+    if (uState.editing) { method = 'PUT'; path = '/api/user/' + uState.editing; }
+    else {
+      method = 'POST'; path = '/api/user';
+      body.username = $('u-username').value.trim();
+      if (!body.username) { msg('u-msg', '用户名不能为空', false); return; }
+      if (!body.password) { msg('u-msg', '新增用户时密码不能为空', false); return; }
+    }
+
+    send(method, path, uState.editing ? '修改用户' : '新增用户', body).then(function (r) {
+      if (r.status === 200) {
+        msg('u-msg', (uState.editing ? '修改成功 id=' : '新增成功 id=') + (r.data && r.data.id), true);
+        uHideForm(); uLoad();
+      } else failMsg('u-msg', r.status, r.data);
+    });
+  }
+
+  function uDelete(id, name) {
+    if (!window.confirm('确定删除用户「' + name + '」(id=' + id + ')？')) return;
+    send('DELETE', '/api/user/' + id, '删除用户').then(function (r) {
+      if (r.status === 200) { msg('u-msg', '已删除 id=' + id, true); uLoad(); }
+      else failMsg('u-msg', r.status, r.data);
+    });
+  }
+
+  // ================= 服务项目 =================
+  var dState = { page: 1, size: 8, total: 0, editing: null };
+
+  function dPager() {
+    var pages = Math.max(1, Math.ceil(dState.total / dState.size));
+    $('d-page').textContent = dState.page + ' / ' + pages;
+    $('d-total').textContent = '共 ' + dState.total + ' 条';
+    $('btn-d-prev').disabled = dState.page <= 1;
+    $('btn-d-next').disabled = dState.page >= pages;
+  }
+
+  function dLoad(page) {
+    if (page) dState.page = page;
+    dState.size = Number($('d-size').value) || 8;
+    var kw = $('d-keyword').value.trim();
+    var path = '/api/catalog/list?page=' + dState.page + '&size=' + dState.size + (kw ? '&keyword=' + enc(kw) : '');
+
+    send('GET', path, '项目列表').then(function (r) {
+      var tb = $('d-tbody');
+      if (r.status !== 200) { tb.innerHTML = '<tr><td colspan="6" class="empty-row">加载失败</td></tr>'; failMsg('d-msg', r.status, r.data); return; }
+      dState.total = r.data.total || 0;
+      var rows = r.data.records || [];
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="6" class="empty-row">没有匹配的项目</td></tr>';
+      } else {
+        tb.innerHTML = rows.map(function (d) {
+          var on = d.status === 'ON_SALE';
+          return '<tr><td class="num">' + esc(d.id) + '</td><td>' + esc(d.name) + '</td>' +
+            '<td class="num">' + esc(d.price) + '</td><td class="num">' + esc(d.durationMinutes) + '</td>' +
+            '<td><span class="badge ' + (on ? 'badge-on' : 'badge-off') + '">' + (on ? '上架' : '下架') + '</span></td>' +
+            '<td><button class="linkbtn" data-act="edit" data-id="' + esc(d.id) + '">编辑</button>' +
+            '<button class="linkbtn danger" data-act="del" data-id="' + esc(d.id) + '" data-name="' + esc(d.name) + '">删除</button></td></tr>';
+        }).join('');
+      }
+      dPager();
+      $('d-msg').className = 'msg';
+    });
+  }
+
+  function dShowForm(id, data) {
+    dState.editing = id;
+    $('d-name').value = id ? (data.name || '') : '';
+    $('d-price').value = id ? (data.price || '') : '';
+    $('d-duration').value = id ? (data.durationMinutes || '') : '';
+    $('d-status').value = id ? (data.status || 'ON_SALE') : 'ON_SALE';
+    $('d-form').classList.add('show');
+    $('d-name').focus();
+  }
+  function dHideForm() { dState.editing = null; $('d-form').classList.remove('show'); }
+
+  function dSave() {
+    var body = {
+      name: $('d-name').value.trim(),
+      price: $('d-price').value === '' ? null : Number($('d-price').value),
+      durationMinutes: $('d-duration').value === '' ? null : Number($('d-duration').value),
+      status: $('d-status').value
+    };
+    if (!body.name) { msg('d-msg', '项目名称不能为空', false); return; }
+    if (body.price === null) { msg('d-msg', '价格不能为空', false); return; }
+    if (body.durationMinutes === null) { msg('d-msg', '服务时长不能为空', false); return; }
+
+    var method = dState.editing ? 'PUT' : 'POST';
+    var path = dState.editing ? ('/api/catalog/' + dState.editing) : '/api/catalog';
+    send(method, path, dState.editing ? '修改项目' : '新增项目', body).then(function (r) {
+      if (r.status === 200) {
+        msg('d-msg', (dState.editing ? '修改成功 id=' : '新增成功 id=') + (r.data && r.data.id), true);
+        dHideForm(); dLoad();
+      } else failMsg('d-msg', r.status, r.data);
+    });
+  }
+
+  function dDelete(id, name) {
+    if (!window.confirm('确定删除项目「' + name + '」(id=' + id + ')？\n如果已有历史订单，建议改用「编辑 → 下架」。')) return;
+    send('DELETE', '/api/catalog/' + id, '删除项目').then(function (r) {
+      if (r.status === 200) { msg('d-msg', '已删除 id=' + id, true); dLoad(); }
+      else failMsg('d-msg', r.status, r.data);
+    });
+  }
+
+  // ================= 库存 =================
+  function invLoad() {
+    var tb = $('inv-tbody');
+    send('GET', '/api/catalog/list?page=1&size=20', '库存·项目列表').then(function (r) {
+      if (r.status !== 200) { tb.innerHTML = '<tr><td colspan="4" class="empty-row">项目服务不可用</td></tr>'; return; }
+      var rows = (r.data.records || []).slice().sort(function (a, b) { return a.id - b.id; });
+      if (!rows.length) { tb.innerHTML = '<tr><td colspan="4" class="empty-row">没有服务项目</td></tr>'; return; }
+
+      tb.innerHTML = rows.map(function (d) {
+        return '<tr><td class="num">' + esc(d.id) + '</td><td>' + esc(d.name) + '</td>' +
+          '<td class="num" id="inv-cell-' + esc(d.id) + '">…</td>' +
+          '<td><button class="linkbtn" data-inv="deduct" data-dish="' + esc(d.id) + '">扣 1</button>' +
+          '<button class="linkbtn" data-inv="restore" data-dish="' + esc(d.id) + '">还 1</button></td></tr>';
+      }).join('');
+
+      rows.forEach(function (d) {
+        send('GET', '/api/inventory/query?dishId=' + d.id, null, undefined, true).then(function (rr) {
+          var cell = $('inv-cell-' + d.id);
+          if (!cell) return;
+          cell.textContent = (rr.status === 200 && rr.data) ? rr.data.remaining : '—';
+        });
+      });
+    });
+  }
+
+  function invOperate(kind, dishId, count, msgId) {
+    send('POST', '/api/inventory/' + kind + '?dishId=' + enc(dishId) + '&count=' + enc(count), '库存' + kind).then(function (r) {
+      var d = r.data;
+      if (r.status === 200 && d && d.success) {
+        msg(msgId, (kind === 'deduct' ? '扣减成功' : '恢复成功') + '，剩余 ' + d.remaining, true);
+        var cell = $('inv-cell-' + dishId);
+        if (cell) cell.textContent = d.remaining;
+      } else if (d && d.success === false) {
+        msg(msgId, '业务失败（code=' + d.code + '）：' + d.message, false);
+      } else {
+        failMsg(msgId, r.status, d);
+      }
+    });
+  }
+
+  // ================= 订单 =================
+  var oState = { page: 1, size: 10, total: 0 };
+
+  function oPager() {
+    var pages = Math.max(1, Math.ceil(oState.total / oState.size));
+    $('o-page').textContent = oState.page + ' / ' + pages;
+    $('o-total').textContent = '共 ' + oState.total + ' 条';
+    $('btn-o-prev').disabled = oState.page <= 1;
+    $('btn-o-next').disabled = oState.page >= pages;
+  }
+
+  function oLoad(page) {
+    if (page) oState.page = page;
+    var uid = $('o-f-user').value.trim();
+    var st = $('o-f-status').value;
+    var path = '/api/order/list?page=' + oState.page + '&size=' + oState.size +
+               (uid ? '&userId=' + enc(uid) : '') + (st ? '&status=' + enc(st) : '');
+
+    send('GET', path, '订单列表').then(function (r) {
+      var tb = $('o-tbody');
+      if (r.status !== 200) {
+        tb.innerHTML = '<tr><td colspan="7" class="empty-row">订单服务不可用</td></tr>';
+        msg('o-list-msg', '连不上 pet-order（8084）：下单和订单查询需要 RocketMQ，先启动 Docker Desktop 再重启 order 服务。', false);
+        return;
+      }
+      oState.total = r.data.total || 0;
+      var rows = r.data.records || [];
+      if (!rows.length) {
+        tb.innerHTML = '<tr><td colspan="7" class="empty-row">没有匹配的订单</td></tr>';
+      } else {
+        tb.innerHTML = rows.map(function (o) {
+          return '<tr><td class="num">' + esc(o.id) + '</td><td class="mono">' + esc(o.number) + '</td>' +
+            '<td class="num">' + esc(o.userId) + '</td><td class="num">' + esc(o.amount) + '</td>' +
+            '<td>' + statusBadge(o.status) + '</td><td class="mono">' + esc(o.orderTime) + '</td>' +
+            '<td><button class="linkbtn" data-order="' + esc(o.id) + '">详情</button></td></tr>';
+        }).join('');
+      }
+      oPager();
+      $('o-list-msg').className = 'msg';
+    });
+  }
+
+  function oDetail(id) {
+    send('GET', '/api/order/' + id, '订单详情').then(function (r) {
+      if (r.status !== 200) { msg('o-list-msg', '加载详情失败：' + r.status, false); return; }
+      $('modal-title').textContent = '订单详情 #' + id;
+      $('modal-body').textContent = JSON.stringify(r.data, null, 2);
+      $('modal').classList.add('show');
+    });
+  }
+
+  function oCreate(onceTwice) {
+    if (!$('o-reqid').value.trim()) $('o-reqid').value = newRequestId();
+    var path = '/api/order/create?userId=' + enc($('o-user').value) +
+               '&dishId=' + enc($('o-dish').value) +
+               '&count=' + enc($('o-count').value) +
+               '&requestId=' + enc($('o-reqid').value) +
+               ($('o-fail').checked ? '&fail=true' : '');
+
+    function describe(r) {
+      var d = r.data || {};
+      if (r.status === 200 && d.orderNo) {
+        return '下单成功 单号=' + d.orderNo + '（orderId=' + d.orderId + '，' + d.costMs + 'ms）\n' +
+               '用户=' + (d.user ? d.user.name : '—') + '　库存剩余=' + (d.inventory ? d.inventory.remaining : '—');
+      }
+      return '失败（' + r.status + '）：' + (d.message || d.error || '');
+    }
+
+    send('POST', path, '下单').then(function (r1) {
+      if (!onceTwice) {
+        msg('o-msg', describe(r1), r1.status === 200);
+        if (r1.status === 200) { $('o-reqid').value = newRequestId(); oLoad(1); }
+        return;
+      }
+      send('POST', path, '下单#2（同一请求号）').then(function (r2) {
+        var ok = (r1.status === 200 && r2.status === 409);
+        msg('o-msg', '第一次：' + describe(r1) + '\n第二次：' + describe(r2) +
+          (ok ? '\n✔ 幂等生效：同一请求号只成功一次' : ''), ok);
+        $('o-reqid').value = newRequestId();
+        if (r1.status === 200) oLoad(1);
+      });
+    });
+  }
+
+  // ================= 秒杀 =================
+  function sStock() {
+    send('GET', '/api/seckill/stock/' + enc($('s-coupon').value), '秒杀库存').then(function (r) {
+      if (r.status === 200) msg('s-msg', '剩余 ' + r.data.redisStock + ' 张，已抢 ' + r.data.claimedUsers + ' 人', true);
+      else failMsg('s-msg', r.status, r.data);
+    });
+  }
+  function sGrab() {
+    send('POST', '/api/seckill/' + enc($('s-coupon').value) + '?userId=' + enc($('s-user').value), '抢券').then(function (r) {
+      var d = r.data || {};
+      if (r.status === 200 && d.success) msg('s-msg', '抢到了！券码 ' + d.couponNo + '（' + d.status + '）', true);
+      else if (r.status === 409) msg('s-msg', '每人限抢一张：' + d.message, false);
+      else if (r.status === 503) msg('s-msg', '暂时抢不到：' + d.message + '\n售罄时先点「重置并预热」', false);
+      else failMsg('s-msg', r.status, d);
+    });
+  }
+  function sMine() {
+    send('GET', '/api/seckill/my?userId=' + enc($('s-user').value), '我的券').then(function (r) {
+      if (r.status === 200) msg('s-msg', JSON.stringify(r.data, null, 2), true);
+      else failMsg('s-msg', r.status, r.data);
+    });
+  }
+  function sReset() {
+    send('POST', '/api/seckill/reset/' + enc($('s-coupon').value), '重置预热').then(function (r) {
+      if (r.status === 200) msg('s-msg', '已重置并预热：' + JSON.stringify(r.data), true);
+      else failMsg('s-msg', r.status, r.data);
+    });
+  }
+
+  // ================= 服务状态 =================
+  var SERVICES = [
+    { name: 'pet-user 用户服务', port: 8081 },
+    { name: 'pet-catalog 商品服务', port: 8082 },
+    { name: 'pet-order 订单服务', port: 8084 },
+    { name: 'pet-inventory 库存服务', port: 8085 },
+    { name: 'pet-notification 通知服务', port: 8086 },
+    { name: 'pet-seckill 秒杀服务', port: 8089, path: 'seckill/health' }
+  ];
+
+  function probeAll() {
+    var tb = $('st-tbody');
+    if (!tb) return;
+    tb.innerHTML = SERVICES.map(function (s) {
+      return '<tr><td>' + s.name + '</td><td class="num">' + s.port + '</td>' +
+        '<td id="st-s-' + s.port + '"><span class="badge badge-off">探测中</span></td>' +
+        '<td class="num" id="st-t-' + s.port + '">—</td>' +
+        '<td class="mono" id="st-r-' + s.port + '" style="max-width:420px;overflow:hidden;text-overflow:ellipsis">—</td></tr>';
+    }).join('');
+
+    SERVICES.forEach(function (s) {
+      var t0 = performance.now();
+      send('GET', '/health/' + s.port + '/' + (s.path || 'health'), '探活 :' + s.port, undefined, true).then(function (r) {
+        var ms = Math.round(performance.now() - t0);
+        var cell = $('st-s-' + s.port);
+        if (!cell) return;
+        if (r.status === 200) {
+          cell.innerHTML = '<span class="badge badge-on">UP</span>';
+          $('st-r-' + s.port).textContent = (r.data && r.data.service) ? r.data.service : 'ok';
+        } else {
+          cell.innerHTML = '<span class="badge badge-err">DOWN</span>';
+          $('st-r-' + s.port).textContent = (r.data && r.data.message) ? r.data.message : ('HTTP ' + r.status);
+        }
+        $('st-t-' + s.port).textContent = ms + 'ms';
+      });
+    });
+  }
+
+  // ================= 登录 / 登出 =================
+  function doLogin() {
+    var u = $('lg-username').value.trim();
+    var p = $('lg-password').value;
+    $('lg-err').textContent = '';
+    if (!u || !p) { $('lg-err').textContent = '账号和密码不能为空'; return; }
+    send('POST', '/api/user/login?username=' + enc(u) + '&password=' + enc(p), '登录').then(function (r) {
+      if (r.status === 200 && r.data && r.data.token) {
+        saveAuth(r.data.token, r.data.name);
+        go('overview');
+      } else {
+        $('lg-err').textContent = '登录失败：' + ((r.data && r.data.message) || ('HTTP ' + r.status));
+      }
+    });
+  }
+
+  function doLogout() {
+    saveAuth('', '');
+    $('loginMask').classList.remove('hide');
+    $('lg-password').value = '';
+    $('lg-err').textContent = '';
+  }
+
+  // ================= 事件绑定 =================
+  Array.prototype.forEach.call(document.querySelectorAll('.nav-item'), function (b) {
+    b.addEventListener('click', function () { go(b.getAttribute('data-page')); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-jump]'), function (b) {
+    b.addEventListener('click', function () { go(b.getAttribute('data-jump')); });
+  });
+
+  $('btn-do-login').addEventListener('click', doLogin);
+  $('lg-password').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  $('btn-logout').addEventListener('click', doLogout);
+
+  $('btn-log').addEventListener('click', function () { $('logdrawer').classList.add('open'); });
+  $('btn-close-log').addEventListener('click', function () { $('logdrawer').classList.remove('open'); });
+  $('btn-clear-log').addEventListener('click', function () {
+    $('log').innerHTML = '<div class="empty" id="log-empty">已清空</div>';
+  });
+
+  $('btn-modal-close').addEventListener('click', function () { $('modal').classList.remove('show'); });
+  $('modal').addEventListener('click', function (e) { if (e.target === $('modal')) $('modal').classList.remove('show'); });
+
+  // 用户
+  $('btn-u-search').addEventListener('click', function () { uLoad(1); });
+  $('u-keyword').addEventListener('keydown', function (e) { if (e.key === 'Enter') uLoad(1); });
+  $('u-size').addEventListener('change', function () { uLoad(1); });
+  $('btn-u-prev').addEventListener('click', function () { uLoad(uState.page - 1); });
+  $('btn-u-next').addEventListener('click', function () { uLoad(uState.page + 1); });
+  $('btn-u-new').addEventListener('click', function () { uShowForm(null, {}); });
+  $('btn-u-save').addEventListener('click', uSave);
+  $('btn-u-cancel').addEventListener('click', uHideForm);
+  $('u-tbody').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]');
+    if (!b) return;
+    var id = b.getAttribute('data-id');
+    if (b.getAttribute('data-act') === 'edit') {
+      send('GET', '/api/user/' + id, '查用户详情').then(function (r) {
+        if (r.status === 200 && r.data) uShowForm(id, r.data);
+        else failMsg('u-msg', r.status, r.data);
+      });
+    } else uDelete(id, b.getAttribute('data-name'));
+  });
+
+  // 项目
+  $('btn-d-search').addEventListener('click', function () { dLoad(1); });
+  $('d-keyword').addEventListener('keydown', function (e) { if (e.key === 'Enter') dLoad(1); });
+  $('d-size').addEventListener('change', function () { dLoad(1); });
+  $('btn-d-prev').addEventListener('click', function () { dLoad(dState.page - 1); });
+  $('btn-d-next').addEventListener('click', function () { dLoad(dState.page + 1); });
+  $('btn-d-new').addEventListener('click', function () { dShowForm(null, {}); });
+  $('btn-d-save').addEventListener('click', dSave);
+  $('btn-d-cancel').addEventListener('click', dHideForm);
+  $('d-tbody').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-act]');
+    if (!b) return;
+    var id = b.getAttribute('data-id');
+    if (b.getAttribute('data-act') === 'edit') {
+      send('GET', '/api/catalog/' + id, '查项目详情').then(function (r) {
+        if (r.status === 200 && r.data) dShowForm(id, r.data);
+        else failMsg('d-msg', r.status, r.data);
+      });
+    } else dDelete(id, b.getAttribute('data-name'));
+  });
+
+  // 库存
+  $('btn-inv-refresh').addEventListener('click', invLoad);
+  $('inv-tbody').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-inv]');
+    if (!b) return;
+    invOperate(b.getAttribute('data-inv'), b.getAttribute('data-dish'), 1, 'inv-msg');
+  });
+  $('btn-inv-query').addEventListener('click', function () {
+    send('GET', '/api/inventory/query?dishId=' + enc($('inv-dish').value), '查库存').then(function (r) {
+      if (r.status === 200) msg('inv2-msg', '当前库存：' + r.data.remaining, true);
+      else failMsg('inv2-msg', r.status, r.data);
+    });
+  });
+  $('btn-inv-deduct').addEventListener('click', function () {
+    invOperate('deduct', $('inv-dish').value.trim(), $('inv-count').value.trim(), 'inv2-msg');
+  });
+  $('btn-inv-restore').addEventListener('click', function () {
+    invOperate('restore', $('inv-dish').value.trim(), $('inv-count').value.trim(), 'inv2-msg');
+  });
+
+  // 订单
+  $('btn-o-create').addEventListener('click', function () { oCreate(false); });
+  $('btn-o-twice').addEventListener('click', function () { oCreate(true); });
+  $('btn-o-newreq').addEventListener('click', function () { $('o-reqid').value = newRequestId(); });
+  $('btn-o-search').addEventListener('click', function () { oLoad(1); });
+  $('o-f-user').addEventListener('keydown', function (e) { if (e.key === 'Enter') oLoad(1); });
+  $('o-f-status').addEventListener('change', function () { oLoad(1); });
+  $('btn-o-prev').addEventListener('click', function () { oLoad(oState.page - 1); });
+  $('btn-o-next').addEventListener('click', function () { oLoad(oState.page + 1); });
+  $('o-tbody').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-order]');
+    if (b) oDetail(b.getAttribute('data-order'));
+  });
+
+  // 秒杀
+  $('btn-s-stock').addEventListener('click', sStock);
+  $('btn-s-grab').addEventListener('click', sGrab);
+  $('btn-s-mine').addEventListener('click', sMine);
+  $('btn-s-reset').addEventListener('click', sReset);
+
+  // 状态
+  $('btn-st-refresh').addEventListener('click', probeAll);
+
+  // ================= 初始化 =================
+  renderAuth();
+  $('o-reqid').value = newRequestId();
+  if (state.token) {
+    go('overview');
+  } else {
+    $('loginMask').classList.remove('hide');
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 毛孩洗护</title>
+  <link rel="icon" href="assets/paw.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="auth">
+  <header class="site auth-site">
+    <div class="wrap auth-nav">
+      <a class="logo" href="index.html"><span class="mark"><img src="assets/paw.svg" width="32" height="32" alt=""></span>毛孩洗护</a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="index.html" data-nav="home">洗护预约</a>
+        <a href="services.html" data-nav="services">服务项目</a>
+        <a href="features.html" data-nav="features">为什么选我们</a>
+        <a href="coupon.html" data-nav="coupon">优惠活动</a>
+        <a href="orders.html" data-nav="orders">我的订单</a>
+        <a href="/assistant">洗护助手</a>
+        <a href="account.html" data-nav="account">个人中心</a>
+      </nav>
+      <a class="btn btn-ghost" id="authBack" href="index.html"><span aria-hidden="true">&#8592;</span> 返回预约首页</a>
+    </div>
+  </header>
+  <main class="auth-page-main">
+    <div class="wrap auth-layout">
+      <figure class="auth-photo">
+        <!-- Photo by Benjamin Lehman, Pexels 1436139. -->
+        <img src="assets/auth-grooming.webp" alt="浴盆里刚洗过澡的小狗">
+        <figcaption>
+          <strong>宠物洗护预约</strong>
+          <span>到店洗护 · 上门服务</span>
+        </figcaption>
+      </figure>
+      <div id="authPagePane" class="auth-page-slot"></div>
+    </div>
+  </main>
+  <footer class="booking-footer">
+    <div class="wrap">
+      <span>毛孩洗护</span>
+      <a href="admin/index.html">门店工作台 <span aria-hidden="true">&#8599;</span></a>
+    </div>
+  </footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>

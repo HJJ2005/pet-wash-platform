@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服务详情 · 毛孩洗护</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="services" class="c-storefront">
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="index.html">
+      <span class="mark"><svg viewBox="0 0 24 24"><path d="M12 13c2.6 0 5 1.9 5 4.3 0 1.6-1.3 2.7-2.9 2.7-.9 0-1.5-.3-2.1-.3s-1.2.3-2.1.3C8.3 20 7 18.9 7 17.3 7 14.9 9.4 13 12 13Zm-6.1-3.6c1.1.3 1.8 1.6 1.5 2.9-.3 1.3-1.4 2.1-2.5 1.9-1.1-.3-1.8-1.6-1.5-2.9.3-1.3 1.4-2.1 2.5-1.9Zm12.2 0c1.1-.3 2.2.6 2.5 1.9.3 1.3-.4 2.6-1.5 2.9-1.1.3-2.2-.6-2.5-1.9-.3-1.3.4-2.6 1.5-2.9ZM9.2 4.6c1.1.2 1.9 1.4 1.7 2.7-.2 1.3-1.2 2.1-2.3 1.9-1.1-.2-1.9-1.4-1.7-2.7.2-1.3 1.2-2.1 2.3-1.9Zm5.6 0c1.1-.2 2.1.6 2.3 1.9.2 1.3-.6 2.5-1.7 2.7-1.1.2-2.1-.6-2.3-1.9-.2-1.3.6-2.5 1.7-2.7Z"/></svg></span>
+      毛孩洗护
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="index.html" data-nav="home">洗护预约</a>
+      <a href="services.html" data-nav="services">服务项目</a>
+      <a href="features.html" data-nav="features">为什么选我们</a>
+      <a href="coupon.html" data-nav="coupon">优惠活动</a>
+      <a href="orders.html" data-nav="orders">我的订单</a>
+      <a href="/assistant">洗护助手</a>
+      <a href="account.html" data-nav="account">个人中心</a>
+    </nav>
+    <div id="authArea" style="display:flex;gap:10px;align-items:center"></div>
+  </div>
+</header>
+
+<section class="block" style="padding-top:34px">
+  <div class="wrap">
+    <div class="crumb">
+      <a href="index.html">首页</a><span>/</span>
+      <a href="services.html">服务项目</a><span>/</span>
+      <span id="crumbName" style="color:var(--ink)">详情</span>
+    </div>
+
+    <div id="detailArea">
+      <div class="loading">正在加载服务详情…</div>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <span style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#ff9b6a,#ff6b3d);display:grid;place-items:center">
+            <svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:#fff"><path d="M12 13c2.6 0 5 1.9 5 4.3 0 1.6-1.3 2.7-2.9 2.7-.9 0-1.5-.3-2.1-.3s-1.2.3-2.1.3C8.3 20 7 18.9 7 17.3 7 14.9 9.4 13 12 13Z"/></svg>
+          </span>
+          <strong style="color:#fff;font-size:15px">毛孩洗护</strong>
+        </div>
+        <p>专业宠物上门洗护服务<br>让每一次洗护都安心、舒服</p>
+      </div>
+      <div>
+        <h5>服务</h5>
+        <ul>
+          <li><a href="services.html">全部服务项目</a></li>
+          <li><a href="coupon.html">优惠活动</a></li>
+          <li><a href="orders.html">我的订单</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>关于</h5>
+        <ul>
+          <li>服务时间：09:00 – 21:00</li>
+          <li>客服电话：400-000-0000</li>
+          <li><a href="admin/index.html">管理后台</a></li>
+          <li><a href="console.html">接口调试台</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 毛孩洗护 · 宠物洗护微服务演示站</span>
+      <span>本站为课程项目演示，数据仅用于功能验证</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+<script>
+  (function () {
+    var ICONS = [
+      '<path d="M12 13c2.6 0 5 1.9 5 4.3 0 1.6-1.3 2.7-2.9 2.7-.9 0-1.5-.3-2.1-.3s-1.2.3-2.1.3C8.3 20 7 18.9 7 17.3 7 14.9 9.4 13 12 13Zm-6.1-3.6c1.1.3 1.8 1.6 1.5 2.9-.3 1.3-1.4 2.1-2.5 1.9-1.1-.3-1.8-1.6-1.5-2.9.3-1.3 1.4-2.1 2.5-1.9Zm12.2 0c1.1-.3 2.2.6 2.5 1.9.3 1.3-.4 2.6-1.5 2.9-1.1.3-2.2-.6-2.5-1.9-.3-1.3.4-2.6 1.5-2.9ZM9.2 4.6c1.1.2 1.9 1.4 1.7 2.7-.2 1.3-1.2 2.1-2.3 1.9-1.1-.2-1.9-1.4-1.7-2.7.2-1.3 1.2-2.1 2.3-1.9Zm5.6 0c1.1-.2 2.1.6 2.3 1.9.2 1.3-.6 2.5-1.7 2.7-1.1.2-2.1-.6-2.3-1.9-.2-1.3.6-2.5 1.7-2.7Z"/>',
+      '<path d="M7 3h10a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Zm0 2a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H7Zm2 3h6v2H9V8Zm0 4h6v2H9v-2Z"/>',
+      '<path d="M12 2 4 6v6c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V6l-8-4Zm-1.2 13.2-3.3-3.3 1.4-1.4 1.9 1.9 4.7-4.7 1.4 1.4-6.1 6.1Z"/>'
+    ];
+    var TICK = '<svg viewBox="0 0 24 24"><path d="M9.6 16.2 5.4 12l-1.4 1.4 5.6 5.6L20.4 8.2 19 6.8z"/></svg>';
+
+    function esc(v) {
+      if (v === null || v === undefined || v === '') return '';
+      return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    var id = new URLSearchParams(location.search).get('id');
+
+    if (!id) {
+      document.getElementById('detailArea').innerHTML =
+        '<div class="empty">缺少服务 ID，请从<a href="services.html" style="color:var(--brand)">服务项目</a>进入</div>';
+      return;
+    }
+
+    fetch((location.port === '5500' ? '' : 'http://127.0.0.1:5500') + '/api/catalog/' + encodeURIComponent(id))
+      .then(function (res) { return res.json().then(function (d) { return { status: res.status, data: d }; }); })
+      .catch(function () { return { status: 0, data: null }; })
+      .then(function (r) {
+        var box = document.getElementById('detailArea');
+
+        if (r.status !== 200 || !r.data) {
+          box.innerHTML = '<div class="empty"><svg viewBox="0 0 24 24" style="width:46px;height:46px;fill:#d8dde6;margin:0 auto 12px">' +
+            '<path d="M11 15h2v2h-2v-2Zm0-8h2v6h-2V7Zm1-5a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z"/></svg>' +
+            '这个服务项目不存在或已下架<br><br><a class="btn btn-primary" href="services.html">看看其他服务</a></div>';
+          return;
+        }
+
+        var d = r.data;
+        document.getElementById('crumbName').textContent = d.name;
+        document.title = d.name + ' · 毛孩洗护';
+
+        var includes = (d.includes || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean);
+        var paras = (d.description || '').split('\n').map(function (p) { return p.trim(); }).filter(Boolean);
+
+        var html =
+          '<div class="detail-grid">' +
+          '  <div>' +
+          '    <div class="detail-hero">' +
+          '      <div class="big-icon"><svg viewBox="0 0 24 24">' + ICONS[Number(id) % ICONS.length] + '</svg></div>' +
+          '      <div>' +
+          '        <h1>' + esc(d.name) + '</h1>' +
+          '        <div class="sub">' + esc(d.subtitle || '专业美容师上门服务') + '</div>' +
+          '        <div class="chips">' +
+          '          <span class="chip">约 ' + esc(d.durationMinutes) + ' 分钟</span>' +
+          (d.suitFor ? '<span class="chip">适用：' + esc(d.suitFor) + '</span>' : '') +
+          '          <span class="chip">' + (d.status === 'ON_SALE' ? '在售' : '已下架') + '</span>' +
+          '        </div>' +
+          '      </div>' +
+          '    </div>';
+
+        if (paras.length) {
+          html += '    <div class="detail-card"><h3>服务介绍</h3>' +
+            paras.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>';
+        }
+
+        if (includes.length) {
+          html += '    <div class="detail-card"><h3>服务包含</h3><div class="include-list">' +
+            includes.map(function (x) {
+              return '<div class="include-item"><span class="tick">' + TICK + '</span>' + esc(x) + '</div>';
+            }).join('') + '</div></div>';
+        }
+
+        if (d.notice) {
+          html += '    <div class="detail-card"><h3>预约须知</h3>' +
+            '<div class="notice-box">' + esc(d.notice) + '</div></div>';
+        }
+
+        html += '  </div>' +
+          '  <aside class="side-card">' +
+          '    <div class="p"><small>¥</small>' + esc(d.price) + '</div>' +
+          '    <div style="font-size:12.5px;color:var(--muted);margin-top:6px">含上门费与基础护理</div>' +
+          '    <div style="margin-top:16px">' +
+          '      <div class="meta-row"><span>服务时长</span><span>' + esc(d.durationMinutes) + ' 分钟</span></div>' +
+          '      <div class="meta-row"><span>适用宠物</span><span>' + esc(d.suitFor || '不限') + '</span></div>' +
+          '      <div class="meta-row"><span>预约方式</span><span>下单后电话确认</span></div>' +
+          '    </div>' +
+          '    <button class="btn btn-primary btn-lg" data-book="' + esc(d.id) + '"' +
+          (d.status === 'ON_SALE' ? '' : ' disabled') + '>' +
+          (d.status === 'ON_SALE' ? '立即预约' : '该项目已下架') + '</button>' +
+          '    <div class="tip">提交后美容师会尽快与你确认时间</div>' +
+          '  </aside>' +
+          '</div>';
+
+        html += '<div class="detail-card" style="margin-top:22px"><h3>其他服务</h3>' +
+          '<div class="other-svc" id="otherSvc"><div class="loading" style="padding:12px">加载中…</div></div></div>';
+
+        box.innerHTML = html;
+
+        // 其他服务：重新拉一次列表（幂等），排除当前项
+        if (window.Site) {
+          Site.loadServices().then(function (list) {
+            var other = document.getElementById('otherSvc');
+            if (!other) return;
+            var others = (list || []).filter(function (s) { return String(s.id) !== String(d.id); });
+            other.innerHTML = others.length ? others.map(function (s, i) {
+              return '<a class="mini-svc" href="service-detail.html?id=' + esc(s.id) + '">' +
+                '<span class="ic"><svg viewBox="0 0 24 24">' + ICONS[i % ICONS.length] + '</svg></span>' +
+                '<span><span class="n">' + esc(s.name) + '</span>' +
+                '<span class="s">¥' + esc(s.price) + ' · ' + esc(s.durationMinutes) + ' 分钟</span></span></a>';
+            }).join('') : '<div class="hint">暂无其他服务</div>';
+          });
+        }
+      });
+  })();
+</script>
+</body>
+</html>

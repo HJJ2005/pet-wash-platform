@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>门店工作台 · 毛孩洗护</title>
+<link rel="icon" href="../assets/paw.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-page="overview">
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="t"><span class="dot"><img src="../assets/paw.svg" width="20" height="20" alt=""></span> 毛孩洗护</div>
+      <div class="s">门店运营</div>
+    </div>
+    <nav aria-label="门店导航">
+      <a href="index.html" data-nav="overview">工作台</a>
+      <a href="users.html" data-nav="users">用户管理</a>
+      <a href="services.html" data-nav="services">服务项目管理</a>
+      <a href="orders.html" data-nav="orders">订单管理</a>
+      <a href="coupons.html" data-nav="coupons">优惠券</a>
+      <div class="grp">其他</div>
+      <a href="../index.html">返回用户端</a>
+    </nav>
+    <div class="foot">
+      <div class="who" id="whoami">未登录</div>
+      <a href="#" id="btnLogout">退出登录</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <h1>门店工作台</h1>
+      </div>
+    </div>
+
+    <div class="content">
+      <section class="appointment-card" aria-labelledby="scheduleHeading">
+        <div class="card-heading">
+          <h2 id="scheduleHeading">预约日历</h2>
+          <div class="date-control">
+            <label for="appointmentDate">预约日期</label>
+            <input id="appointmentDate" type="date" min="1000-01-01" max="9998-12-31">
+            <button class="btn icon-btn" id="btnRefreshAppointments" type="button" title="刷新预约" aria-label="刷新预约">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6M20 4v7h-7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="appointment-summary" id="appointmentSummary" role="status"></div>
+        <div class="appointment-list" id="appointmentList" aria-busy="true">
+          <div class="empty-state">正在加载预约…</div>
+        </div>
+      </section>
+
+      <div class="stats">
+        <div class="stat"><div class="k">订单总数</div><div class="v" id="st-orders">—</div></div>
+        <div class="stat"><div class="k">待服务</div><div class="v" id="st-pending">—</div></div>
+        <div class="stat"><div class="k">服务项目</div><div class="v" id="st-dishes">—</div></div>
+        <div class="stat"><div class="k">用户总数</div><div class="v" id="st-users">—</div></div>
+      </div>
+
+      <div class="charts">
+        <div class="card chart-card">
+          <h2>近 7 天营业趋势 <span class="tag">订单 / 营收</span></h2>
+          <div class="chart-host" id="chartTrend"><div class="chart-empty">加载中…</div></div>
+        </div>
+        <div class="card chart-card">
+          <h2>服务状态分布 <span class="tag">当前订单</span></h2>
+          <div class="chart-host" id="chartStatus"><div class="chart-empty">加载中…</div></div>
+        </div>
+      </div>
+
+      <section class="recent-orders" aria-labelledby="recentHeading">
+        <div class="card-heading">
+          <h2 id="recentHeading">最近订单</h2>
+          <a class="btn sm" href="orders.html">查看全部订单</a>
+        </div>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="最近订单列表">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>订单号</th><th>用户</th><th>金额</th><th>状态</th><th>下单时间</th></tr>
+            </thead>
+            <tbody id="ov-orders">
+              <tr><td colspan="6" class="empty-row">加载中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script src="assets/admin.js"></script>
+</body>
+</html>

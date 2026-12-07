@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服务项目 · 毛孩洗护</title>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="services" class="c-storefront">
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="index.html">
+      <span class="mark"><svg viewBox="0 0 24 24"><path d="M12 13c2.6 0 5 1.9 5 4.3 0 1.6-1.3 2.7-2.9 2.7-.9 0-1.5-.3-2.1-.3s-1.2.3-2.1.3C8.3 20 7 18.9 7 17.3 7 14.9 9.4 13 12 13Zm-6.1-3.6c1.1.3 1.8 1.6 1.5 2.9-.3 1.3-1.4 2.1-2.5 1.9-1.1-.3-1.8-1.6-1.5-2.9.3-1.3 1.4-2.1 2.5-1.9Zm12.2 0c1.1-.3 2.2.6 2.5 1.9.3 1.3-.4 2.6-1.5 2.9-1.1.3-2.2-.6-2.5-1.9-.3-1.3.4-2.6 1.5-2.9ZM9.2 4.6c1.1.2 1.9 1.4 1.7 2.7-.2 1.3-1.2 2.1-2.3 1.9-1.1-.2-1.9-1.4-1.7-2.7.2-1.3 1.2-2.1 2.3-1.9Zm5.6 0c1.1-.2 2.1.6 2.3 1.9.2 1.3-.6 2.5-1.7 2.7-1.1.2-2.1-.6-2.3-1.9-.2-1.3.6-2.5 1.7-2.7Z"/></svg></span>
+      毛孩洗护
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="index.html" data-nav="home">洗护预约</a>
+      <a href="services.html" data-nav="services">服务项目</a>
+      <a href="features.html" data-nav="features">为什么选我们</a>
+      <a href="coupon.html" data-nav="coupon">优惠活动</a>
+      <a href="orders.html" data-nav="orders">我的订单</a>
+      <a href="/assistant">洗护助手</a>
+      <a href="account.html" data-nav="account">个人中心</a>
+    </nav>
+    <div id="authArea" style="display:flex;gap:10px;align-items:center"></div>
+  </div>
+</header>
+
+<section class="page-head">
+  <div class="wrap">
+    <div class="kicker">Services</div>
+    <h1>服务项目</h1>
+    <p>按毛孩子的体型和毛发情况选择。所有价格已含上门费与基础护理，不含隐形消费。</p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="block-head">
+      <div>
+        <h2 style="font-size:20px;margin:0">全部项目</h2>
+        <p style="margin-top:6px">当前分类下 <b id="svcCount">—</b> 项，点击「立即预约」下单</p>
+      </div>
+      <button class="btn btn-ghost" id="btnReloadSvc">刷新</button>
+    </div>
+
+    <div class="cat-tabs" id="catTabs">
+      <button class="on" data-cat="">全部</button>
+      <button data-cat="wash">洗护</button>
+      <button data-cat="beauty">美容</button>
+      <button data-cat="care">护理</button>
+      <button data-cat="health">保健</button>
+    </div>
+
+    <div class="services services-compact" id="svcGrid">
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+  </div>
+</section>
+
+<section class="block grey">
+  <div class="wrap">
+    <div class="block-head">
+      <div>
+        <div class="kicker">Included</div>
+        <h2 style="font-size:22px">每单都包含</h2>
+      </div>
+    </div>
+    <div class="features">
+      <div class="feat">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 2.4-1.2 4.2-3 5.6V19a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-4.4C6.2 13.2 5 11.4 5 9a7 7 0 0 1 7-7Zm-2 19h4v-1h-4v1Z"/></svg></div>
+        <h4>基础清洁与吹干</h4>
+        <p>温水淋浴、宠物专用洗剂、低温吹风机彻底吹干，避免皮肤问题。</p>
+      </div>
+      <div class="feat">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 6h16v2H4V6Zm2 4h12l-2 10H8L6 10Zm4 2v6h1.5v-6H10Zm3.5 0v6H15v-6h-1.5Z"/></svg></div>
+        <h4>耳道与指甲护理</h4>
+        <p>清理耳道、修剪指甲、挤肛门腺，这些容易忽略的细节都包含在内。</p>
+      </div>
+      <div class="feat">
+        <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2 4 6v6c0 5 3.4 9.3 8 10 4.6-.7 8-5 8-10V6l-8-4Zm-1.2 13.2-3.3-3.3 1.4-1.4 1.9 1.9 4.7-4.7 1.4 1.4-6.1 6.1Z"/></svg></div>
+        <h4>用具一客一消毒</h4>
+        <p>毛巾、梳子、浴盆每单更换消毒，不同宠物之间不交叉使用。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <span style="width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#ff9b6a,#ff6b3d);display:grid;place-items:center">
+            <svg viewBox="0 0 24 24" style="width:17px;height:17px;fill:#fff"><path d="M12 13c2.6 0 5 1.9 5 4.3 0 1.6-1.3 2.7-2.9 2.7-.9 0-1.5-.3-2.1-.3s-1.2.3-2.1.3C8.3 20 7 18.9 7 17.3 7 14.9 9.4 13 12 13Z"/></svg>
+          </span>
+          <strong style="color:#fff;font-size:15px">毛孩洗护</strong>
+        </div>
+        <p>专业宠物上门洗护服务<br>让每一次洗护都安心、舒服</p>
+      </div>
+      <div>
+        <h5>服务</h5>
+        <ul>
+          <li><a href="services.html">全部服务项目</a></li>
+          <li><a href="coupon.html">优惠活动</a></li>
+          <li><a href="orders.html">我的订单</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>关于</h5>
+        <ul>
+          <li>服务时间：09:00 – 21:00</li>
+          <li>客服电话：400-000-0000</li>
+          <li><a href="admin/index.html">管理后台</a></li>
+          <li><a href="console.html">接口调试台</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 毛孩洗护 · 宠物洗护微服务演示站</span>
+      <span>本站为课程项目演示，数据仅用于功能验证</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+<script>
+  // 服务页按分类过滤：一次只铺一个分类的卡片，页面不会被拉成两三屏。
+  // 10 个项目 3 列排下来是 4 行、1200px 高，用户多半直接放弃 —— 分类后
+  // 每屏最多 4 个，一眼能看完。
+  (function () {
+    var all = [];
+    var cat = '';
+
+    function draw() {
+      var list = cat ? all.filter(function (d) { return d.category === cat; }) : all;
+      Site.renderInto(document.getElementById('svcGrid'), list);
+      document.getElementById('svcCount').textContent = list.length;
+
+      // 当前分类一个都没有时给个明确空态，别让用户以为页面坏了
+      var grid = document.getElementById('svcGrid');
+      if (!list.length) {
+        grid.innerHTML = '<div class="loading" style="grid-column:1/-1">该分类下暂时没有服务</div>';
+      }
+    }
+
+    window.pageInit = function (list) {
+      all = list || [];
+      draw();
+    };
+
+    document.getElementById('catTabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-cat]');
+      if (!b) return;
+      cat = b.getAttribute('data-cat');
+      Array.prototype.forEach.call(this.querySelectorAll('button'), function (x) {
+        x.classList.toggle('on', x === b);
+      });
+      draw();
+    });
+
+    document.getElementById('btnReloadSvc').addEventListener('click', function () {
+      Site.loadServices().then(function (list) {
+        all = list || [];
+        draw();
+        Site.toast('已刷新', 'ok');
+      });
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>服务项目管理 · 毛孩洗护管理后台</title>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-page="services">
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="t"><span class="dot">洗</span> 毛孩洗护</div>
+      <div class="s">管理后台</div>
+    </div>
+    <nav>
+      <a href="index.html" data-nav="overview">概览</a>
+      <a href="users.html" data-nav="users">用户管理</a>
+      <a href="services.html" data-nav="services">服务项目管理</a>
+      <a href="orders.html" data-nav="orders">订单管理</a>
+      <a href="coupons.html" data-nav="coupons">优惠券</a>
+      <div class="grp">其他</div>
+      <a href="../index.html">返回用户端</a>
+      <a href="../console.html">接口调试台</a>
+    </nav>
+    <div class="foot">
+      <div class="who" id="whoami">未登录</div>
+      <a href="#" id="btnLogout">退出登录</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <h1>服务项目管理</h1>
+        <div class="crumb">改价 / 上下架会立即让详情缓存失效，用户端实时生效</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="card">
+        <h2>项目列表 <span class="tag">/api/catalog</span></h2>
+        <div class="toolbar">
+          <input type="text" id="d-keyword" placeholder="按项目名称搜索">
+          <button class="btn" id="btn-d-search">查询</button>
+          <button class="btn primary" id="btn-d-new">新增项目</button>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>名称</th><th>价格（元）</th><th>时长（分钟）</th><th>库存</th><th>状态</th><th style="width:190px">操作</th></tr>
+            </thead>
+            <tbody id="d-tbody">
+              <tr><td colspan="7" class="empty-row">加载中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pager" id="d-pager"></div>
+      </div>
+
+      <div class="card">
+        <h2>说明</h2>
+        <div class="hint" style="line-height:1.9">
+          · 删除是物理删除，历史订单里的 dish_id 会变成孤儿数据，已有订单的项目建议用「下架」。<br>
+          · 修改价格会同步清掉 <code>catalog:dish:{id}</code> 缓存，用户端刷新即可看到新价。<br>
+          · 新增项目的 id 由数据库自增生成（dish.id 已改为 AUTO_INCREMENT）。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/admin.js"></script>
+</body>
+</html>

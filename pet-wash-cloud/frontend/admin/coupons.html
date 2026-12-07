@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>优惠券 · 毛孩洗护管理后台</title>
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-page="coupons">
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="t"><span class="dot">洗</span> 毛孩洗护</div>
+      <div class="s">管理后台</div>
+    </div>
+    <nav>
+      <a href="index.html" data-nav="overview">概览</a>
+      <a href="users.html" data-nav="users">用户管理</a>
+      <a href="services.html" data-nav="services">服务项目管理</a>
+      <a href="orders.html" data-nav="orders">订单管理</a>
+      <a href="coupons.html" data-nav="coupons">优惠券</a>
+      <div class="grp">其他</div>
+      <a href="../index.html">返回用户端</a>
+      <a href="../console.html">接口调试台</a>
+    </nav>
+    <div class="foot">
+      <div class="who" id="whoami">未登录</div>
+      <a href="#" id="btnLogout">退出登录</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <h1>优惠券</h1>
+        <div class="crumb">新增 / 编辑 / 删除券配置，创建后自动预热，用户可立即抢</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="note">
+        <b>注意：</b>「重置」会清空该券的全部领取记录（user_coupon）和 Redis 状态后重新预热，
+        用户已领到的券会消失，只适合压测或演示。已发过券的活动不能删除，只能下架。
+      </div>
+
+      <div class="card">
+        <h2>券配置 <span class="tag">/api/seckill/coupon</span></h2>
+        <div class="toolbar">
+          <input type="text" id="c-keyword" placeholder="按券名称搜索">
+          <button class="btn" id="btn-c-search">查询</button>
+          <button class="btn primary" id="btn-c-new">新增优惠券</button>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>名称</th><th>减免</th><th>门槛</th><th>券价</th><th>总库存</th>
+                <th>有效期</th><th>状态</th><th style="width:200px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="c-tbody">
+              <tr><td colspan="9" class="empty-row">加载中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pager" id="c-pager"></div>
+      </div>
+
+      <div class="card">
+        <h2>实时状态 <span class="tag">GET /api/seckill/stock/{id}</span></h2>
+        <div class="toolbar">
+          <span class="hint">券 ID</span>
+          <input type="text" id="c-id" value="1" style="max-width:100px">
+          <button class="btn" id="btn-c-refresh">查询</button>
+        </div>
+        <div class="stats" style="margin-top:6px;margin-bottom:0">
+          <div class="stat"><div class="k">Redis 剩余</div><div class="v" id="c-stock">—</div><div class="h">可被抢购的数量</div></div>
+          <div class="stat"><div class="k">已抢人数</div><div class="v" id="c-claimed">—</div><div class="h">去重后的用户数</div></div>
+          <div class="stat"><div class="k">状态</div><div class="v" id="c-state" style="font-size:16px;margin-top:10px">—</div><div class="h">是否已预热</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>秒杀链路</h2>
+        <div class="hint" style="line-height:1.9">
+          抢券请求 → Redis Lua 脚本（活动校验 + 库存扣减 + 一人一单，一次原子执行）→
+          扣减成功才发 MQ → 消费端落库发券 → 用户「我的券」可查。<br>
+          因为 Lua 是原子执行的，判断和扣减之间插不进别的请求，所以这里不需要分布式锁。
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/admin.js"></script>
+</body>
+</html>

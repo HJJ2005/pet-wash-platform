@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>洗护助手 · 毛孩洗护</title>
+  <link rel="icon" href="/assistant/assets/paw.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assistant/assets/site.css">
+  <script defer src="/assistant/static/order-assistant.js"></script>
+</head>
+<body class="assistant-page">
+  <header class="site">
+    <div class="wrap nav">
+      <a class="logo" href="/"><span class="mark"><img src="/assistant/assets/paw.svg" width="21" height="21" alt=""></span>毛孩洗护</a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="/">洗护预约</a>
+        <a href="/services.html">服务项目</a>
+        <a href="/features.html">为什么选我们</a>
+        <a href="/coupon.html">优惠活动</a>
+        <a href="/orders.html">我的订单</a>
+        <a href="/assistant" aria-current="page">洗护助手</a>
+        <a href="/account.html">个人中心</a>
+      </nav>
+      <div class="assistant-header-actions">
+        <span id="assistantMode" role="status"></span>
+        <button type="button" id="assistantAccount" class="btn btn-ghost" aria-controls="assistantLogin" aria-expanded="false">登录</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap assistant-layout">
+    <aside class="assistant-shortcuts" aria-labelledby="quickHeading">
+      <img class="assistant-photo" src="/assistant/assets/auth-grooming.webp" alt="正在洗护的宠物犬">
+      <h2 id="quickHeading">快捷咨询</h2>
+      <button type="button" class="btn" data-question="我有哪些待付款订单？">待付款预约</button>
+      <button type="button" class="btn" data-question="150 元以内有哪些洗护套餐？">150 元以内的套餐</button>
+      <button type="button" class="btn" data-question="退款条件是什么？">取消与退款规则</button>
+      <button type="button" class="btn" data-question="我想预约洗护">预约洗护</button>
+    </aside>
+    <section class="assistant-chat" aria-labelledby="assistantHeading">
+      <div class="assistant-title">
+        <h1 id="assistantHeading">洗护助手</h1>
+        <button type="button" class="btn btn-ghost" id="assistantReset">新对话</button>
+      </div>
+      <form id="assistantLogin" class="assistant-login" hidden>
+        <label>账号 <input name="username" autocomplete="username" maxlength="100" required></label>
+        <label>密码 <input name="password" type="password" autocomplete="current-password" maxlength="200" required></label>
+        <button type="submit" class="btn btn-primary">登录</button>
+        <p id="assistantLoginError" role="alert" hidden></p>
+      </form>
+      <div id="assistantLog" class="assistant-log" role="log" aria-label="聊天记录" aria-live="polite"></div>
+      <p class="assistant-status" id="assistantStatus" role="status"></p>
+      <form id="assistantComposer" class="assistant-composer">
+        <label for="assistantMessage">消息</label>
+        <div class="assistant-composer-row">
+          <input id="assistantMessage" name="message" maxlength="300" placeholder="例如：我约的洗护开始了吗？" required>
+          <button type="submit" class="btn btn-primary">发送</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

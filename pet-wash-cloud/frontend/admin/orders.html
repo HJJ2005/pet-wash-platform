@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>订单管理 · 毛孩洗护管理后台</title>
+<link rel="icon" href="../assets/paw.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body data-page="orders">
+
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="t"><span class="dot"><img src="../assets/paw.svg" width="20" height="20" alt=""></span> 毛孩洗护</div>
+      <div class="s">门店运营</div>
+    </div>
+    <nav aria-label="门店导航">
+      <a href="index.html" data-nav="overview">工作台</a>
+      <a href="users.html" data-nav="users">用户管理</a>
+      <a href="services.html" data-nav="services">服务项目管理</a>
+      <a href="orders.html" data-nav="orders">订单管理</a>
+      <a href="coupons.html" data-nav="coupons">优惠券</a>
+      <div class="grp">其他</div>
+      <a href="../index.html">返回用户端</a>
+    </nav>
+    <div class="foot">
+      <div class="who" id="whoami">未登录</div>
+      <a href="#" id="btnLogout">退出登录</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <h1>订单管理</h1>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="card">
+        <h2>订单列表</h2>
+        <div class="toolbar">
+          <input type="text" id="o-user" placeholder="按用户 ID 筛选" aria-label="用户 ID">
+          <select id="o-status" aria-label="订单状态">
+            <option value="">全部状态</option>
+            <option value="1">1 待付款</option>
+            <option value="2">2 待服务</option>
+            <option value="3">3 服务中</option>
+            <option value="4">4 待确认</option>
+            <option value="5">5 已完成</option>
+            <option value="6">6 已取消</option>
+            <option value="7">7 已退款</option>
+          </select>
+          <button class="btn" id="btn-o-search">查询</button>
+          <button class="btn" id="btn-o-reset">重置</button>
+        </div>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="订单列表">
+          <table>
+            <thead>
+              <tr><th>ID</th><th>订单号</th><th>用户</th><th>金额</th><th>状态</th><th>下单时间</th><th>预约</th><th style="width:80px">操作</th></tr>
+            </thead>
+            <tbody id="o-tbody">
+              <tr><td colspan="8" class="empty-row">加载中…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pager" id="o-pager"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/admin.js"></script>
+</body>
+</html>
