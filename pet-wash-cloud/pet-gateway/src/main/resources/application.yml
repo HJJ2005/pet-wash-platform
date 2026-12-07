@@ -1,0 +1,95 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: pet-gateway
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848
+      discovery:
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+        group: DEFAULT_GROUP
+      config:
+        server-addr: 127.0.0.1:8848
+        namespace: dev
+        group: DEFAULT_GROUP
+        file-extension: yml
+    sentinel:
+      transport:
+        # 和 pet-order 共用同一个 Dashboard，客户端上报端口错开（order 用 8719，这里用 8720），
+        # 避免两个进程抢同一个端口导致其中一个改为自动探测
+        dashboard: 127.0.0.1:8858
+        port: 8720
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+          lower-case-service-id: true
+      routes:
+        - id: pet-user
+          uri: lb://pet-user
+          predicates:
+            - Path=/api/user/**
+          filters:
+            - StripPrefix=1
+        - id: pet-catalog
+          uri: lb://pet-catalog
+          predicates:
+            - Path=/api/catalog/**
+          filters:
+            - StripPrefix=1
+        - id: pet-order
+          uri: lb://pet-order
+          predicates:
+            - Path=/api/order/**
+          filters:
+            - StripPrefix=1
+        - id: pet-inventory
+          uri: lb://pet-inventory
+          predicates:
+            - Path=/api/inventory/**
+          filters:
+            - StripPrefix=1
+        - id: pet-notification
+          uri: lb://pet-notification
+          predicates:
+            - Path=/api/notification/**
+          filters:
+            - StripPrefix=1
+        - id: pet-report
+          uri: lb://pet-report
+          predicates:
+            - Path=/api/report/**
+          filters:
+            - StripPrefix=1
+        # 秒杀服务：独立入口 /api/seckill/**
+        # 单独列出来，是因为秒杀需要跟其他业务区分限流策略：
+        # 主站可以给 1000 QPS，秒杀接口给 200 QPS 就够了，多了也是被拒。
+        - id: pet-seckill
+          uri: lb://pet-seckill
+          predicates:
+            - Path=/api/seckill/**
+          filters:
+            - StripPrefix=1
+  # Nacos 上对应 dataId 不存在时不影响启动（optional 前缀）
+  config:
+    import:
+      - optional:nacos:pet-common-dev.yml?refreshEnabled=true
+      - optional:nacos:pet-gateway-dev.yml?refreshEnabled=true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.hjj.petwash: debug

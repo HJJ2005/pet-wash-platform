@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.hjj.petwash</groupId>
+        <artifactId>pet-wash-cloud</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>pet-gateway</artifactId>
+    <packaging>jar</packaging>
+    <name>pet-gateway</name>
+    <description>API 网关：统一入口、路由转发、JWT 鉴权（后续接入）、限流（后续接入）</description>
+
+    <dependencies>
+        <!--
+            注意：网关基于 WebFlux（响应式），
+            整个模块禁止引入 spring-boot-starter-web，否则启动直接报错。
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-gateway</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+
+        <!--
+            网关限流。
+            spring-cloud-starter-alibaba-sentinel 提供客户端核心与 transport；
+            spring-cloud-alibaba-sentinel-gateway 提供 SentinelSCGAutoConfiguration，
+            它会自动注册 SentinelGatewayFilter 和异常处理器（spring.factories 里声明，无需手写 bean）。
+            只引前者不引后者的话，网关这一层根本没有过滤器，规则配了也不会生效。
+        -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-alibaba-sentinel-gateway</artifactId>
+        </dependency>
+
+        <!-- JWT：与单体保持同一版本 -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt</artifactId>
+            <version>0.9.1</version>
+        </dependency>
+        <!--
+            jjwt 0.9.1 内部使用 javax.xml.bind.DatatypeConverter，
+            而 JDK 11 之后该包已从 JDK 移除，必须单独引入，否则运行时报
+            NoClassDefFoundError: javax/xml/bind/DatatypeConverter
+        -->
+        <dependency>
+            <groupId>javax.xml.bind</groupId>
+            <artifactId>jaxb-api</artifactId>
+            <version>2.3.1</version>
+        </dependency>
+    </dependencies>
+
+</project>
