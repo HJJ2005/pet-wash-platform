@@ -1,0 +1,14 @@
+.isolated/
+**/target/
+**/logs/
+.idea/
+*.log
+.playwright-cli/
+output/
+.playwright/
+.env
+.env.*
+*.local.yml
+*.local.yaml
+*.local.properties
+*.local.js

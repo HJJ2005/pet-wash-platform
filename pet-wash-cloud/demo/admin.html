@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商家后台 · 毛孩子优选</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --primary: #1677ff;
+    --primary-dark: #0958d9;
+    --primary-light: #e6f4ff;
+    --green: #52c41a;
+    --red: #f5222d;
+    --orange: #fa8c16;
+    --purple: #722ed1;
+    --ink: #1f2329;
+    --ink-2: #4e5969;
+    --ink-3: #86909c;
+    --ink-4: #c9cdd4;
+    --line: #ebeef5;
+    --bg: #f5f7fa;
+    --side: #001529;
+    --side-2: #000c17;
+    --r: 8px;
+    --sd: 0 1px 4px rgba(0,0,0,.06);
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+  input, select, textarea { font-family: inherit; outline: none; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #d9dde3; border-radius: 4px; }
+
+  /* ============ 布局 ============ */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 220px; background: var(--side); color: rgba(255,255,255,.75);
+    flex-shrink: 0; display: flex; flex-direction: column;
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 20;
+  }
+  .side-logo {
+    height: 60px; display: flex; align-items: center; gap: 10px;
+    padding: 0 20px; color: #fff; font-size: 16px; font-weight: 700;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    flex-shrink: 0;
+  }
+  .side-logo .mk {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: linear-gradient(135deg, var(--primary), #69b1ff);
+    display: flex; align-items: center; justify-content: center; font-size: 15px;
+  }
+  .side-menu { padding: 12px 0; flex: 1; overflow-y: auto; }
+  .side-item {
+    display: flex; align-items: center; gap: 11px;
+    padding: 12px 20px; font-size: 14px; cursor: pointer;
+    transition: .15s; position: relative;
+  }
+  .side-item:hover { color: #fff; background: rgba(255,255,255,.06); }
+  .side-item.on { color: #fff; background: var(--primary); }
+  .side-item .ic { font-size: 16px; width: 18px; text-align: center; }
+  .side-foot {
+    padding: 14px 20px; border-top: 1px solid rgba(255,255,255,.08);
+    font-size: 12.5px; color: rgba(255,255,255,.45);
+  }
+  .side-foot a:hover { color: #fff; }
+
+  .main { flex: 1; margin-left: 220px; display: flex; flex-direction: column; min-width: 0; }
+  .topbar {
+    height: 60px; background: #fff; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; padding: 0 28px; gap: 14px;
+    position: sticky; top: 0; z-index: 10;
+  }
+  .crumb { font-size: 13.5px; color: var(--ink-3); }
+  .crumb b { color: var(--ink); font-weight: 600; }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 14px; }
+  .who { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
+  .who .av {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary), #69b1ff);
+    color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px;
+  }
+  .view { padding: 24px 28px 60px; }
+
+  /* ============ 通用 ============ */
+  .card { background: #fff; border-radius: var(--r); border: 1px solid var(--line); }
+  .card-hd {
+    padding: 16px 20px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .card-hd h2 { font-size: 15px; font-weight: 600; }
+  .card-bd { padding: 20px; }
+  .empty { text-align: center; padding: 60px 20px; color: var(--ink-3); }
+  .empty .em { font-size: 44px; display: block; margin-bottom: 12px; opacity: .35; }
+
+  /* 统计卡 */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 16px; margin-bottom: 20px; }
+  .stat {
+    background: #fff; border-radius: var(--r); border: 1px solid var(--line);
+    padding: 20px 22px; position: relative; overflow: hidden;
+  }
+  .stat .lb { font-size: 13px; color: var(--ink-3); margin-bottom: 10px; }
+  .stat .vl { font-size: 28px; font-weight: 700; letter-spacing: -.5px; }
+  .stat .sub { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+  .stat::after {
+    content: ''; position: absolute; right: -20px; top: -20px;
+    width: 80px; height: 80px; border-radius: 50%; background: var(--primary-light);
+  }
+  .stat.c2::after { background: #f6ffed; }
+  .stat.c3::after { background: #fff7e6; }
+  .stat.c4::after { background: #f9f0ff; }
+
+  /* 柱状图 */
+  .chart { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding-top: 20px; }
+  .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; }
+  .bar-v { font-size: 11.5px; color: var(--ink-3); }
+  .bar {
+    width: 100%; max-width: 48px; border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, #4096ff, var(--primary));
+    transition: height .4s; min-height: 3px;
+  }
+  .bar-l { font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+
+  /* 表格 */
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  thead th {
+    background: #fafafa; text-align: left; padding: 12px 14px;
+    font-weight: 600; color: var(--ink-2); border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  tbody td { padding: 13px 14px; border-bottom: 1px solid #f7f8fa; vertical-align: middle; }
+  tbody tr:hover { background: #fafcff; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .badge { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 100px; display: inline-block; }
+  .b1 { background: #fff1f0; color: var(--red); }
+  .b2 { background: #fff7e6; color: var(--orange); }
+  .b3 { background: #e6f4ff; color: var(--primary); }
+  .b4 { background: #f9f0ff; color: var(--purple); }
+  .b5 { background: #f6ffed; color: var(--green); }
+  .b6, .b7 { background: #f5f5f5; color: var(--ink-3); }
+
+  .mono { font-family: "SF Mono", Consolas, monospace; font-size: 12.5px; color: var(--ink-3); }
+
+  /* 按钮 */
+  .btn {
+    padding: 7px 15px; border-radius: 6px; font-size: 13px; font-weight: 500;
+    border: 1px solid var(--line); color: var(--ink-2); background: #fff; transition: .15s;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn.pri { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn.pri:hover { background: var(--primary-dark); }
+  .btn.dan { border-color: #ffccc7; color: var(--red); }
+  .btn.dan:hover { background: #fff1f0; }
+  .btn.sm { padding: 5px 11px; font-size: 12.5px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  /* 工具栏 */
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .toolbar .sp { flex: 1; }
+  .seg { display: flex; gap: 4px; background: #fff; padding: 4px; border-radius: 6px; border: 1px solid var(--line); }
+  .seg span { padding: 6px 14px; border-radius: 4px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+  .seg span.on { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+
+  /* 表单 */
+  .form-row { display: grid; grid-template-columns: 100px 1fr; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .form-row label { font-size: 13px; color: var(--ink-2); text-align: right; }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 6px;
+    font-size: 13.5px; transition: .15s;
+  }
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+    border-color: var(--primary); box-shadow: 0 0 0 3px rgba(22,119,255,.1);
+  }
+  .form-row textarea { resize: vertical; min-height: 70px; }
+  .form-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* 弹窗 */
+  .mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 200;
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .modal {
+    background: #fff; border-radius: 12px; width: 100%; max-width: 560px;
+    max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .modal-hd {
+    padding: 18px 22px; border-bottom: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-hd h3 { font-size: 16px; font-weight: 600; }
+  .modal-hd .x { font-size: 20px; color: var(--ink-3); cursor: pointer; line-height: 1; }
+  .modal-bd { padding: 22px; overflow-y: auto; flex: 1; }
+  .modal-ft { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 10px; }
+
+  /* Toast */
+  #toast {
+    position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%) translateY(14px);
+    background: #1f2329; color: #fff; padding: 11px 22px; border-radius: 8px;
+    font-size: 13.5px; opacity: 0; pointer-events: none; transition: .25s; z-index: 999;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.err { background: #cf1322; }
+  #toast.ok { background: #389e0d; }
+
+  @media (max-width: 900px) {
+    .sidebar { width: 60px; }
+    .sidebar .side-logo span:last-child, .side-item span:last-child, .side-foot { display: none; }
+    .side-item { justify-content: center; padding: 14px 0; }
+    .main { margin-left: 60px; }
+    .view, .topbar { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <aside class="sidebar">
+    <div class="side-logo">
+      <span class="mk">🐾</span><span>商家后台</span>
+    </div>
+    <div class="side-menu" id="menu">
+      <div class="side-item on" data-p="dash"><span class="ic">📊</span><span>数据看板</span></div>
+      <div class="side-item" data-p="orders"><span class="ic">📋</span><span>订单管理</span></div>
+      <div class="side-item" data-p="goods"><span class="ic">📦</span><span>商品管理</span></div>
+      <div class="side-item" data-p="coupons"><span class="ic">🎫</span><span>优惠券</span></div>
+      <div class="side-item" data-p="stock"><span class="ic">🏷️</span><span>库存管理</span></div>
+    </div>
+    <div class="side-foot">
+      <a href="/">← 返回商城</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="crumb" id="crumb">商家后台 / <b>数据看板</b></div>
+      <div class="topbar-right">
+        <div class="who">
+          <div class="av" id="av">U</div>
+          <span id="uname">未登录</span>
+        </div>
+      </div>
+    </div>
+    <div class="view" id="view"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============ 基础 ============ */
+const API = '/api';
+const S = {
+  token: localStorage.getItem('token'),
+  userId: localStorage.getItem('userId'),
+  name: localStorage.getItem('name')
+};
+const ST_TEXT = { 1:'待付款', 2:'待发货', 3:'已发货', 4:'派送中', 5:'已完成', 6:'已取消', 7:'已退款' };
+const CAT_NAME = { food:'主粮', snack:'零食', supply:'用品', health:'保健', beauty:'美容', care:'护理', wash:'洗护', service:'服务' };
+
+let current = 'dash';
+
+function toast(m, t) {
+  const el = document.getElementById('toast');
+  el.textContent = m;
+  el.className = 'show' + (t ? ' ' + t : '');
+  clearTimeout(el._t); el._t = setTimeout(() => el.className = '', 2400);
+}
+
+async function req(path, opts = {}) {
+  const h = Object.assign({}, opts.headers || {});
+  if (S.token) h['Authorization'] = 'Bearer ' + S.token;
+  if (S.userId) h['X-User-Id'] = String(S.userId);
+  const res = await fetch(API + path, Object.assign({}, opts, { headers: h }));
+  const t = await res.text();
+  let d; try { d = JSON.parse(t); } catch (e) { d = t; }
+  return { status: res.status, data: d };
+}
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ============ 菜单 ============ */
+document.getElementById('menu').addEventListener('click', e => {
+  const it = e.target.closest('.side-item');
+  if (!it) return;
+  document.querySelectorAll('.side-item').forEach(x => x.classList.remove('on'));
+  it.classList.add('on');
+  current = it.dataset.p;
+  render();
+});
+
+function render() {
+  const names = { dash:'数据看板', orders:'订单管理', goods:'商品管理', coupons:'优惠券', stock:'库存管理' };
+  document.getElementById('crumb').innerHTML = '商家后台 / <b>' + names[current] + '</b>';
+  const v = document.getElementById('view');
+  v.innerHTML = '<div style="padding:60px;text-align:center;color:#86909c">加载中…</div>';
+
+  if (current === 'dash') return renderDash();
+  if (current === 'orders') return renderOrders();
+  if (current === 'goods') return renderGoods();
+  if (current === 'coupons') return renderCoupons();
+  if (current === 'stock') return renderStock();
+}
+
+/* ============ 1. 数据看板 ============ */
+async function renderDash() {
+  const r = await req('/order/stats');
+  if (r.status !== 200) return errPage('统计数据加载失败');
+
+  const d = r.data;
+  const sc = d.statusCounts || {};
+  const daily = d.daily || [];
+
+  document.getElementById('view').innerHTML = `
+    <div class="stats">
+      <div class="stat">
+        <div class="lb">订单总数</div>
+        <div class="vl">${d.totalOrders || 0}</div>
+        <div class="sub">已支付 ${d.paidOrders || 0} 笔</div>
+      </div>
+      <div class="stat c2">
+        <div class="lb">总销售额</div>
+        <div class="vl" style="color:#52c41a">¥${Number(d.revenue||0).toFixed(2)}</div>
+        <div class="sub">已支付订单累计</div>
+      </div>
+      <div class="stat c3">
+        <div class="lb">待处理</div>
+        <div class="vl" style="color:#fa8c16">${(sc['1']||0) + (sc['2']||0)}</div>
+        <div class="sub">待付款 + 待发货</div>
+      </div>
+      <div class="stat c4">
+        <div class="lb">进行中</div>
+        <div class="vl" style="color:#722ed1">${(sc['3']||0) + (sc['4']||0)}</div>
+        <div class="sub">已发货 + 派送中</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-hd"><h2>近 7 天订单趋势</h2></div>
+      <div class="card-bd">
+        ${daily.length ? `
+        <div class="chart">
+          ${daily.map(x => {
+            const max = Math.max(...daily.map(v => v.orders || 0), 1);
+            const h = Math.max(3, Math.round((x.orders || 0) / max * 140));
+            return `<div class="bar-wrap">
+              <div class="bar-v">${x.orders || 0}</div>
+              <div class="bar" style="height:${h}px"></div>
+              <div class="bar-l">${String(x.day||'').slice(5)}</div>
+            </div>`;
+          }).join('')}
+        </div>` : '<div class="empty">暂无趋势数据</div>'}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><h2>订单状态分布</h2></div>
+      <div class="card-bd">
+        <table>
+          <thead><tr><th>状态</th><th>数量</th><th>占比</th></tr></thead>
+          <tbody>
+            ${Object.keys(ST_TEXT).map(k => {
+              const n = sc[k] || 0;
+              const pct = d.totalOrders ? (n * 100 / d.totalOrders).toFixed(1) : '0.0';
+              return `<tr>
+                <td><span class="badge b${k}">${ST_TEXT[k]}</span></td>
+                <td><b>${n}</b></td>
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <div style="flex:1;max-width:200px;height:6px;background:#f0f0f0;border-radius:100px;overflow:hidden">
+                      <div style="height:100%;width:${pct}%;background:var(--primary);border-radius:100px"></div>
+                    </div>
+                    <span style="font-size:12px;color:#86909c">${pct}%</span>
+                  </div>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+/* ============ 2. 订单管理 ============ */
+const OS = { tab: 0, page: 1, size: 15, list: [], total: 0 };
+
+async function renderOrders() {
+  const q = `/order/admin/list?page=${OS.page}&size=${OS.size}` + (OS.tab ? '&status=' + OS.tab : '');
+  const r = await req(q);
+  if (r.status !== 200) return errPage('订单加载失败');
+
+  OS.list = (r.data.records || []);
+  OS.total = r.data.total || 0;
+
+  const tabs = [{v:0,t:'全部'},{v:1,t:'待付款'},{v:2,t:'待发货'},{v:3,t:'已发货'},{v:4,t:'派送中'},{v:5,t:'已完成'},{v:6,t:'已取消'}];
+  const pages = Math.ceil(OS.total / OS.size);
+
+  document.getElementById('view').innerHTML = `
+    <div class="toolbar">
+      <div class="seg">
+        ${tabs.map(x => `<span class="${OS.tab===x.v?'on':''}" onclick="switchOtab(${x.v})">${x.t}</span>`).join('')}
+      </div>
+      <div class="sp"></div>
+      <span style="font-size:13px;color:#86909c">共 ${OS.total} 笔</span>
+      <button class="btn sm" onclick="render()">刷新</button>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr>
+            <th>订单号</th><th>类型</th><th>联系人</th><th>金额</th><th>状态</th><th>下单时间</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${OS.list.length ? OS.list.map(o => `
+            <tr>
+              <td><span class="mono">${o.number}</span></td>
+              <td>${o.serviceType === 2 ? '上门服务' : '实物商品'}</td>
+              <td>${esc(o.contactName||'—')}<br><span style="font-size:12px;color:#86909c">${esc(o.contactPhone||'')}</span></td>
+              <td><b style="color:#f5222d">¥${o.amount}</b></td>
+              <td><span class="badge b${o.status}">${ST_TEXT[o.status]||o.status}</span></td>
+              <td><span style="font-size:12.5px;color:#86909c">${String(o.orderTime||'').replace('T',' ').slice(0,16)}</span></td>
+              <td>${orderActions(o)}</td>
+            </tr>`).join('')
+            : `<tr><td colspan="7"><div class="empty"><span class="em">📋</span>暂无订单</div></td></tr>`}
+        </tbody>
+      </table>
+      ${pages > 1 ? `<div style="padding:16px 20px;display:flex;align-items:center;justify-content:flex-end;gap:10px;border-top:1px solid var(--line)">
+        <button class="btn sm" ${OS.page<=1?'disabled':''} onclick="goPage(${OS.page-1})">上一页</button>
+        <span style="font-size:13px;color:#4e5969">${OS.page} / ${pages}</span>
+        <button class="btn sm" ${OS.page>=pages?'disabled':''} onclick="goPage(${OS.page+1})">下一页</button>
+      </div>`:''}
+    </div>`;
+}
+
+function orderActions(o) {
+  const b = [];
+  if (o.status === 2) b.push(`<button class="btn sm pri" onclick="advance(${o.id},'ship')">发货</button>`);
+  if (o.status === 3) b.push(`<button class="btn sm pri" onclick="advance(${o.id},'deliver')">派送</button>`);
+  if (o.status === 4) b.push(`<button class="btn sm pri" onclick="advance(${o.id},'complete')">确认完成</button>`);
+  b.push(`<button class="btn sm" onclick="viewOrder(${o.id})">详情</button>`);
+  return b.join(' ');
+}
+
+function switchOtab(v) { OS.tab = v; OS.page = 1; render(); }
+function goPage(p) { OS.page = p; render(); }
+
+async function advance(id, action) {
+  const label = { ship:'发货', deliver:'派送', complete:'完成' }[action];
+  if (!confirm(`确定${label}这笔订单？`)) return;
+  const r = await req(`/order/admin/${id}/advance?action=${action}`, { method: 'POST' });
+  if (r.status === 200) { toast(label + '成功', 'ok'); render(); }
+  else toast(r.data.message || '操作失败', 'err');
+}
+
+async function viewOrder(id) {
+  const r = await req('/order/admin/' + id);
+  if (r.status !== 200) return toast('订单不存在', 'err');
+  const o = r.data;
+  showModal('订单详情', `
+    <div class="form-row"><label>订单号</label><div class="mono">${o.number}</div></div>
+    <div class="form-row"><label>状态</label><div><span class="badge b${o.status}">${ST_TEXT[o.status]}</span></div></div>
+    <div class="form-row"><label>类型</label><div>${o.serviceType===2?'上门服务':'实物商品'}</div></div>
+    <div class="form-row"><label>联系人</label><div>${esc(o.contactName||'—')}　${esc(o.contactPhone||'')}</div></div>
+    <div class="form-row"><label>地址</label><div>${esc(o.address||'—')}</div></div>
+    ${o.appointmentTime?`<div class="form-row"><label>预约时间</label><div>${String(o.appointmentTime).replace('T',' ').slice(0,16)}</div></div>`:''}
+    <div class="form-row"><label>原价</label><div>¥${o.originalAmount}</div></div>
+    <div class="form-row"><label>优惠</label><div>−¥${o.discountAmount||0}</div></div>
+    <div class="form-row"><label>实付</label><div><b style="color:#f5222d;font-size:16px">¥${o.amount}</b></div></div>
+    <div class="form-row"><label>下单时间</label><div>${String(o.orderTime||'').replace('T',' ').slice(0,19)}</div></div>
+  `, null, '关闭');
+}
+
+/* ============ 3. 商品管理 ============ */
+let GS = { page: 1, size: 12, list: [], total: 0 };
+
+async function renderGoods() {
+  const r = await req(`/catalog/list?page=${GS.page}&size=${GS.size}`);
+  if (r.status !== 200) return errPage('商品加载失败');
+  GS.list = r.data.records || [];
+  GS.total = r.data.total || 0;
+  const pages = Math.ceil(GS.total / GS.size);
+
+  document.getElementById('view').innerHTML = `
+    <div class="toolbar">
+      <span style="font-size:13px;color:#86909c">共 ${GS.total} 件商品</span>
+      <div class="sp"></div>
+      <button class="btn sm" onclick="render()">刷新</button>
+      <button class="btn pri" onclick="editGoods(null)">+ 新增商品</button>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>名称</th><th>分类</th><th>规格</th><th>价格</th><th>展示库存</th><th>状态</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          ${GS.list.length ? GS.list.map(g => `
+            <tr>
+              <td class="mono">${g.id}</td>
+              <td><b>${esc(g.name)}</b><br><span style="font-size:12px;color:#86909c">${esc(g.subtitle||'')}</span></td>
+              <td>${CAT_NAME[g.category]||g.category}</td>
+              <td>${esc(g.spec||'—')}</td>
+              <td style="color:#f5222d;font-weight:600">¥${g.price}</td>
+              <td>${g.stockShow}</td>
+              <td><span class="badge ${g.status==='ON_SALE'?'b5':'b6'}">${g.status==='ON_SALE'?'在售':'下架'}</span></td>
+              <td>
+                <button class="btn sm" onclick='editGoods(${JSON.stringify(g)})'>编辑</button>
+                <button class="btn sm dan" onclick="delGoods(${g.id},'${esc(g.name).replace(/'/g,"\\'")}')">删除</button>
+              </td>
+            </tr>`).join('')
+            : `<tr><td colspan="8"><div class="empty"><span class="em">📦</span>暂无商品</div></td></tr>`}
+        </tbody>
+      </table>
+      ${pages>1?`<div style="padding:16px 20px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--line)">
+        <button class="btn sm" ${GS.page<=1?'disabled':''} onclick="gPage(${GS.page-1})">上一页</button>
+        <span style="font-size:13px;align-self:center">${GS.page} / ${pages}</span>
+        <button class="btn sm" ${GS.page>=pages?'disabled':''} onclick="gPage(${GS.page+1})">下一页</button>
+      </div>`:''}
+    </div>`;
+}
+
+function gPage(p) { GS.page = p; render(); }
+
+function editGoods(g) {
+  const isNew = !g;
+  g = g || { name:'', subtitle:'', category:'food', price:'', spec:'', stockShow:0, suitFor:'', includes:'', notice:'', description:'', status:'ON_SALE' };
+
+  showModal(isNew ? '新增商品' : '编辑商品', `
+    <div class="form-row"><label>名称</label><input id="g-name" value="${esc(g.name)}"></div>
+    <div class="form-row"><label>副标题</label><input id="g-sub" value="${esc(g.subtitle||'')}"></div>
+    <div class="form-row"><label>分类</label>
+      <select id="g-cat">
+        ${Object.keys(CAT_NAME).map(k=>`<option value="${k}" ${g.category===k?'selected':''}>${CAT_NAME[k]}</option>`).join('')}
+      </select>
+    </div>
+    <div class="form-2">
+      <div class="form-row" style="grid-template-columns:70px 1fr"><label>价格</label><input id="g-price" type="number" step="0.01" value="${g.price}"></div>
+      <div class="form-row" style="grid-template-columns:70px 1fr"><label>库存</label><input id="g-stock" type="number" value="${g.stockShow}"></div>
+    </div>
+    <div class="form-row"><label>规格</label><input id="g-spec" value="${esc(g.spec||'')}" placeholder="如 2kg/袋"></div>
+    <div class="form-row"><label>适用</label><input id="g-suit" value="${esc(g.suitFor||'')}" placeholder="如 全阶段猫"></div>
+    <div class="form-row"><label>包含</label><input id="g-inc" value="${esc(g.includes||'')}"></div>
+    <div class="form-row"><label>须知</label><input id="g-notice" value="${esc(g.notice||'')}"></div>
+    <div class="form-row"><label>说明</label><textarea id="g-desc">${esc(g.description||'')}</textarea></div>
+    <div class="form-row"><label>状态</label>
+      <select id="g-status">
+        <option value="ON_SALE" ${g.status==='ON_SALE'?'selected':''}>在售</option>
+        <option value="OFF_SALE" ${g.status==='OFF_SALE'?'selected':''}>下架</option>
+      </select>
+    </div>
+  `, async () => {
+    const body = {
+      name: document.getElementById('g-name').value.trim(),
+      subtitle: document.getElementById('g-sub').value.trim(),
+      category: document.getElementById('g-cat').value,
+      price: parseFloat(document.getElementById('g-price').value),
+      stockShow: parseInt(document.getElementById('g-stock').value) || 0,
+      spec: document.getElementById('g-spec').value.trim(),
+      suitFor: document.getElementById('g-suit').value.trim(),
+      includes: document.getElementById('g-inc').value.trim(),
+      notice: document.getElementById('g-notice').value.trim(),
+      description: document.getElementById('g-desc').value.trim(),
+      status: document.getElementById('g-status').value
+    };
+    if (!body.name) return toast('请填写商品名称', 'err');
+    if (!body.price || body.price <= 0) return toast('请填写正确价格', 'err');
+
+    const r = isNew
+      ? await req('/catalog', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) })
+      : await req('/catalog/' + g.id, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+
+    if (r.status === 200) { toast(isNew?'新增成功':'修改成功','ok'); closeModal(); render(); }
+    else toast(r.data.message || '保存失败', 'err');
+  });
+}
+
+async function delGoods(id, name) {
+  if (!confirm(`确定删除「${name}」？此操作不可恢复。`)) return;
+  const r = await req('/catalog/' + id, { method:'DELETE' });
+  if (r.status === 200) { toast('已删除','ok'); render(); }
+  else toast(r.data.message || '删除失败','err');
+}
+
+/* ============ 4. 优惠券 ============ */
+async function renderCoupons() {
+  const r = await req('/seckill/coupon/sale');
+  const sale = (r.status === 200 && Array.isArray(r.data)) ? r.data : [];
+
+  document.getElementById('view').innerHTML = `
+    <div class="toolbar">
+      <span style="font-size:13px;color:#86909c">共 ${sale.length} 张券</span>
+      <div class="sp"></div>
+      <button class="btn sm" onclick="render()">刷新</button>
+      <button class="btn pri" onclick="editCoupon(null)">+ 创建券</button>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>标题</th><th>面额</th><th>门槛</th><th>券价</th><th>库存/已抢</th><th>状态</th><th>预热</th><th>操作</th></tr>
+        </thead>
+        <tbody>
+          ${sale.length ? sale.map(c => `
+            <tr>
+              <td class="mono">${c.id}</td>
+              <td><b>${esc(c.title)}</b></td>
+              <td style="color:#f5222d;font-weight:600">¥${c.discountAmount}</td>
+              <td>满 ${c.threshold}</td>
+              <td>¥${c.price}</td>
+              <td>${c.soldCount||0} / ${c.totalStock}</td>
+              <td><span class="badge ${c.phase==='ONGOING'?'b5':c.phase==='UPCOMING'?'b2':'b6'}">${
+                c.phase==='ONGOING'?'进行中':c.phase==='UPCOMING'?'未开始':'已结束'}</span></td>
+              <td><span class="badge ${c.preheated?'b3':'b6'}">${c.preheated?'已预热':'未预热'}</span></td>
+              <td>
+                <button class="btn sm pri" onclick="preheat(${c.id})" ${c.preheated?'disabled':''}>预热</button>
+                <button class="btn sm" onclick='editCoupon(${JSON.stringify(c)})'>编辑</button>
+                <button class="btn sm dan" onclick="delCoupon(${c.id},'${esc(c.title).replace(/'/g,"\\'")}')">删除</button>
+              </td>
+            </tr>`).join('')
+            : `<tr><td colspan="9"><div class="empty"><span class="em">🎫</span>暂无优惠券</div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <div class="card-hd"><h2>操作说明</h2></div>
+      <div class="card-bd" style="font-size:13px;color:#4e5969;line-height:2">
+        · <b>创建券</b>后需要点「预热」，把库存加载到 Redis 才能被抢<br>
+        · 预热后 Redis 中的库存 = 总库存 − 已售数量，重复预热不会重置已卖出的<br>
+        · 未预热的券，用户点击抢购会返回「活动未开始」
+      </div>
+    </div>`;
+}
+
+function editCoupon(c) {
+  const isNew = !c;
+  const now = new Date();
+  const fmt = d => d.toISOString().slice(0,19).replace('T',' ');
+  c = c || { title:'', discountAmount:'', threshold:'', price:'', totalStock:100,
+             startTime: fmt(now), endTime: fmt(new Date(now.getTime()+7*864e5)) };
+
+  showModal(isNew ? '创建优惠券' : '编辑优惠券', `
+    <div class="form-row"><label>标题</label><input id="c-title" value="${esc(c.title)}" placeholder="如 满100减20"></div>
+    <div class="form-2">
+      <div class="form-row" style="grid-template-columns:80px 1fr"><label>面额</label><input id="c-amt" type="number" step="0.01" value="${c.discountAmount}"></div>
+      <div class="form-row" style="grid-template-columns:80px 1fr"><label>门槛</label><input id="c-thr" type="number" step="0.01" value="${c.threshold}"></div>
+    </div>
+    <div class="form-2">
+      <div class="form-row" style="grid-template-columns:80px 1fr"><label>券价</label><input id="c-price" type="number" step="0.01" value="${c.price}"></div>
+      <div class="form-row" style="grid-template-columns:80px 1fr"><label>库存</label><input id="c-stock" type="number" value="${c.totalStock}"></div>
+    </div>
+    <div class="form-row"><label>开始时间</label><input id="c-start" value="${c.startTime}" placeholder="yyyy-MM-dd HH:mm:ss"></div>
+    <div class="form-row"><label>结束时间</label><input id="c-end" value="${c.endTime}" placeholder="yyyy-MM-dd HH:mm:ss"></div>
+    <div class="form-row"><label>状态</label>
+      <select id="c-status">
+        <option value="1" ${c.status==1?'selected':''}>上架</option>
+        <option value="0" ${c.status===0?'selected':''}>下架</option>
+      </select>
+    </div>
+  `, async () => {
+    const body = {
+      title: document.getElementById('c-title').value.trim(),
+      discountAmount: parseFloat(document.getElementById('c-amt').value),
+      threshold: parseFloat(document.getElementById('c-thr').value) || 0,
+      price: parseFloat(document.getElementById('c-price').value) || 0,
+      totalStock: parseInt(document.getElementById('c-stock').value) || 0,
+      startTime: document.getElementById('c-start').value.trim(),
+      endTime: document.getElementById('c-end').value.trim(),
+      status: parseInt(document.getElementById('c-status').value)
+    };
+    if (!body.title) return toast('请填写标题', 'err');
+    if (!body.discountAmount || body.discountAmount <= 0) return toast('请填写面额', 'err');
+
+    const r = isNew
+      ? await req('/seckill/coupon', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) })
+      : await req('/seckill/coupon/' + c.id, { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+
+    if (r.status === 200) { toast(isNew?'创建成功，记得预热':'修改成功','ok'); closeModal(); render(); }
+    else toast(r.data.message || '保存失败','err');
+  });
+}
+
+async function preheat(id) {
+  const r = await req('/seckill/preheat/' + id, { method:'POST' });
+  if (r.status === 200) {
+    toast(`预热成功，Redis 库存 ${r.data.redisStock}`, 'ok');
+    render();
+  } else toast(r.data.message || '预热失败','err');
+}
+
+async function delCoupon(id, title) {
+  if (!confirm(`确定删除「${title}」？`)) return;
+  const r = await req('/seckill/coupon/' + id, { method:'DELETE' });
+  if (r.status === 200) { toast('已删除','ok'); render(); }
+  else toast(r.data.message || '删除失败','err');
+}
+
+/* ============ 5. 库存管理 ============ */
+async function renderStock() {
+  const gr = await req('/catalog/list?page=1&size=100');
+  const goods = (gr.status === 200 && gr.data.records) ? gr.data.records : [];
+
+  document.getElementById('view').innerHTML = `
+    <div class="toolbar">
+      <span style="font-size:13px;color:#86909c">点击「查库存」查看分桶明细，或直接补货</span>
+      <div class="sp"></div>
+      <button class="btn sm" onclick="render()">刷新</button>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>ID</th><th>商品</th><th>分类</th><th>展示库存</th><th>操作</th></tr></thead>
+        <tbody>
+          ${goods.map(g => `
+            <tr>
+              <td class="mono">${g.id}</td>
+              <td><b>${esc(g.name)}</b></td>
+              <td>${CAT_NAME[g.category]||g.category}</td>
+              <td>${g.stockShow}</td>
+              <td>
+                <button class="btn sm" onclick="queryStock(${g.id})">查库存</button>
+                <button class="btn sm pri" onclick="replenish(${g.id},'${esc(g.name).replace(/'/g,"\\'")}')">补货</button>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+async function queryStock(dishId) {
+  const r = await req('/inventory/query?dishId=' + dishId);
+  if (r.status !== 200) return toast('查询失败','err');
+  const d = r.data;
+  showModal('库存明细', `
+    <div class="form-row"><label>商品 ID</label><div class="mono">${dishId}</div></div>
+    <div class="form-row"><label>剩余库存</label>
+      <div><b style="font-size:24px;color:#1677ff">${d.remaining ?? 0}</b>
+      <span style="font-size:12.5px;color:#86909c;margin-left:8px">件</span></div>
+    </div>
+    <div class="form-row"><label>存储方式</label>
+      <div style="font-size:13px;color:#4e5969">分桶存储（stock_bucket 表），扣减时随机起点环形遍历</div>
+    </div>
+    <div style="margin-top:16px;padding:14px;background:#fafafa;border-radius:6px;font-size:12.5px;color:#86909c;line-height:1.8">
+      真实分桶明细在 <b>stock_bucket</b> 表（dish_id + bucket_no + quantity），
+      接口只返回聚合后的剩余总量。补货会按桶分摊。
+    </div>
+  `, null, '关闭');
+}
+
+function replenish(dishId, name) {
+  showModal('补货 · ' + name, `
+    <div class="form-row"><label>补货数量</label><input id="r-count" type="number" value="50" min="1"></div>
+    <div style="font-size:12.5px;color:#86909c;line-height:1.8;margin-top:8px">
+      补货只增加库存，不会影响已有的分桶结构。
+    </div>
+  `, async () => {
+    const count = parseInt(document.getElementById('r-count').value);
+    if (!count || count <= 0) return toast('请输入正确数量','err');
+    const r = await req(`/inventory/replenish?dishId=${dishId}&count=${count}`, { method:'POST' });
+    if (r.status === 200) { toast(`补货成功 +${count}`,'ok'); closeModal(); render(); }
+    else toast(r.data.message || '补货失败','err');
+  });
+}
+
+/* ============ 弹窗 ============ */
+let modalCb = null;
+
+function showModal(title, body, onOk, okText) {
+  modalCb = onOk;
+  const mask = document.createElement('div');
+  mask.className = 'mask';
+  mask.id = 'mask';
+  mask.innerHTML = `
+    <div class="modal">
+      <div class="modal-hd">
+        <h3>${title}</h3>
+        <span class="x" onclick="closeModal()">×</span>
+      </div>
+      <div class="modal-bd">${body}</div>
+      <div class="modal-ft">
+        <button class="btn" onclick="closeModal()">取消</button>
+        ${onOk ? `<button class="btn pri" onclick="modalCb && modalCb()">${okText || '确定'}</button>` : ''}
+      </div>
+    </div>`;
+  mask.addEventListener('click', e => { if (e.target === mask) closeModal(); });
+  document.body.appendChild(mask);
+}
+
+function closeModal() {
+  const m = document.getElementById('mask');
+  if (m) m.remove();
+  modalCb = null;
+}
+
+function errPage(msg) {
+  document.getElementById('view').innerHTML =
+    `<div class="card"><div class="empty"><span class="em">😿</span>${msg}<br>
+     <button class="btn" style="margin-top:14px" onclick="render()">重试</button></div></div>`;
+}
+
+/* ============ 启动 ============ */
+(function init() {
+  document.getElementById('av').textContent = (S.name || 'U').slice(0, 1);
+  document.getElementById('uname').textContent = S.name || '未登录';
+
+  if (!S.token) {
+    document.getElementById('view').innerHTML = `
+      <div class="card"><div class="empty">
+        <span class="em">🔒</span>
+        <p style="font-size:15px;color:#1f2329;margin-bottom:6px">请先登录商家账号</p>
+        <p style="font-size:13px;margin-bottom:20px">演示账号 user_1 / 123456</p>
+        <a href="/#/login" class="btn pri" style="display:inline-block;padding:9px 24px">去登录</a>
+      </div></div>`;
+    return;
+  }
+  render();
+})();
+</script>
+</body>
+</html>
