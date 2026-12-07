@@ -1,0 +1,8 @@
+fastapi>=0.115,<1
+httpx>=0.28,<1
+pydantic>=2,<3
+uvicorn>=0.34,<1
+langchain==1.5.2
+langchain-openai==1.8.5
+langgraph==1.2.24
+tzdata>=2025.1
